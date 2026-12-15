@@ -62,12 +62,36 @@ while(cascades<20){
   ids.forEach(i=>$('board').children[i]?.classList.add('win'));
   $('message').textContent=`VÕIT ${fmt(win)} · VARING ${cascades+1}`;
   await sleep(850);
-  // Ainult tabanud tavalised sümbolid eemaldatakse; kordajad jäävad oma kohale.
-  let removed=new Set(ids);
-  board=board.map((s,i)=>removed.has(i)?choose():s);
-  render(ids,true);
+  // Eemalda võitnud sümbolid ning lase igas veerus allesjäänutel alla kukkuda.
+  // Kordajad ja scatterid jäävad alles; uued sümbolid täidavad ainult ülemised tühjad kohad.
+  const removed=new Set(ids);
+  const oldBoard=board.slice();
+  const nextBoard=Array(30).fill(null);
+  const dropIndices=[];
+  for(let col=0;col<6;col++){
+    const survivors=[];
+    for(let row=4;row>=0;row--){
+      const oldIndex=row*6+col;
+      if(!removed.has(oldIndex)) survivors.push({symbol:oldBoard[oldIndex],from:row});
+    }
+    let targetRow=4;
+    for(const item of survivors){
+      const targetIndex=targetRow*6+col;
+      nextBoard[targetIndex]=item.symbol;
+      if(item.from!==targetRow) dropIndices.push(targetIndex);
+      targetRow--;
+    }
+    while(targetRow>=0){
+      const targetIndex=targetRow*6+col;
+      nextBoard[targetIndex]=choose();
+      dropIndices.push(targetIndex);
+      targetRow--;
+    }
+  }
+  board=nextBoard;
+  render(dropIndices);
   cascades++;
-  await sleep(1150);
+  await sleep(1250);
 }
 // Kõik pärast viimast kaskaadi lauale jäänud kordajad liidetakse kokku
 // ning rakendatakse kogu varingu baassummale täpselt üks kord.
