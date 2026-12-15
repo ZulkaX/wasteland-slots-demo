@@ -457,14 +457,41 @@ function updateWinTotalPosition(){
  const shell=totals?.parentElement;
  const boardEl=$('board');
  if(!totals||!shell||!boardEl)return;
+ const normalProps=['position','top','left','right','bottom','transform','display','align-items','justify-content','width','max-width','margin','padding','grid-template-columns','z-index'];
  if(document.body.classList.contains('bonus-mode')){
+  normalProps.forEach(prop=>totals.style.removeProperty(prop));
+  const win=$('tumbleTotal');
+  if(win) ['position','top','left','right','bottom','transform','align-self','width','min-width','max-width','margin','white-space'].forEach(prop=>win.style.removeProperty(prop));
   totals.style.removeProperty('--win-center-y');
   return;
  }
  const shellRect=shell.getBoundingClientRect();
  const boardRect=boardEl.getBoundingClientRect();
  const centerY=boardRect.top-shellRect.top+boardRect.height/2-shell.clientTop;
- totals.style.setProperty('--win-center-y',centerY+'px');
+ const set=(el,prop,value)=>el.style.setProperty(prop,value,'important');
+ set(totals,'position','absolute');
+ set(totals,'top',centerY+'px');
+ set(totals,'left','50%');
+ set(totals,'right','auto');
+ set(totals,'bottom','auto');
+ set(totals,'transform','translate(-50%,-50%)');
+ set(totals,'display','flex');
+ set(totals,'align-items','center');
+ set(totals,'justify-content','center');
+ set(totals,'width','100%');
+ set(totals,'max-width','100%');
+ set(totals,'margin','0');
+ set(totals,'padding','0');
+ set(totals,'grid-template-columns','none');
+ set(totals,'z-index','24');
+ const win=$('tumbleTotal');
+ if(win){
+  set(win,'position','relative');
+  set(win,'top','auto');set(win,'left','auto');set(win,'right','auto');set(win,'bottom','auto');
+  set(win,'transform','none');set(win,'align-self','center');
+  set(win,'width','auto');set(win,'min-width','min(270px,75%)');set(win,'max-width','92%');
+  set(win,'margin','0');set(win,'white-space','normal');
+ }
 }
 window.addEventListener('resize',()=>requestAnimationFrame(updateWinTotalPosition),{passive:true});
 function render(dropIndices=[],animateAll=false){const root=$('board');root.innerHTML='';board.forEach((s,i)=>{let d=document.createElement('div');d.className='cell'+(s.id==='multiplier'?' multiplier':'')+(s.id==='scatter'?' scatter':'')+((animateAll||dropIndices.includes(i))?' drop':'');if(animateAll||dropIndices.includes(i))d.style.animationDelay=(i*(turbo?.024:.09))+'s';d.innerHTML=`<img src="./${s.file}" alt="${s.name}">`;root.append(d)});$('balance').textContent=fmt(balance);if($('lastwin'))$('lastwin').textContent=fmt(last);$('bet').textContent=fmt(bet);if($('bonusBuyPrice'))$('bonusBuyPrice').textContent=fmt(bet*100);if($('freepill'))$('freepill').textContent='TASUTA: '+freeSpins;updatePlayerNameTag();savePlayerProgress();updateBonusStatus()}
@@ -1045,6 +1072,25 @@ body:not(.bonus-mode) #winTotals .bonus-running-total{display:none!important}
   font-size:8px!important;
  }
  .game-top-tools>.top-tools-right{min-height:29px}
+}
+</style>
+<style id="final-topbar-grouping">
+/* Mängijanimi ja demo-krediit on vasakul koos; saldo ning menüünupud jäävad paremale. */
+.game-top-tools{
+ justify-content:flex-start!important;
+ gap:9px!important;
+}
+.game-top-tools>.player-name-mini,
+.game-top-tools>.add-mini{
+ flex:0 0 auto!important;
+}
+.game-top-tools>.top-tools-right{
+ margin-left:auto!important;
+ flex:0 0 auto!important;
+}
+@media(max-width:560px){
+ .game-top-tools{gap:7px!important}
+ .game-top-tools>.top-tools-right{gap:5px!important}
 }
 </style>
 </body></html>
