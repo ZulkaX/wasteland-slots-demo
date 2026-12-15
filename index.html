@@ -703,7 +703,8 @@ $('message').textContent=total?`KOKKUVÕIT ${fmt(total)} · ${cascades} KUKKUMIS
 if(!isFree&&total>0){void submitLeaderboardScore(total,'spin');await showFinalWin(total)}
 if(isFree&&freeSpins===0){
  $('message').textContent=`BOONUSVOOR LÄBI · KOGUVÕIT ${fmt(bonusRoundWin)} · KORDAJA ×${bonusMultiplier}`;
- await showFinalWin(bonusRoundWin,'BOONUS LÕPPENUD · VÕITSID',3200);\n void submitLeaderboardScore(bonusRoundWin,'bonus');
+ await showFinalWin(bonusRoundWin,'BOONUS LÕPPENUD · VÕITSID',3200);
+ void submitLeaderboardScore(bonusRoundWin,'bonus');
  bonusActive=false;bonusMultiplier=0;bonusRoundWin=0;updateBonusStatus();
 }
 $('tumbleTotal').hidden=false;$('tumbleTotal').textContent='VARINGU VÕIT €0.00';busy=false;$('spin').disabled=false;
