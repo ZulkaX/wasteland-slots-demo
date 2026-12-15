@@ -73,6 +73,6 @@ async function spin(){if(busy)return;let isFree=freeSpins>0;if(!isFree&&balance+
 $('spin').onclick=()=>{if(auto){auto=false;clearTimeout(autoTimer);$('auto').textContent='AUTO: VÄLJAS'}spin()};
 $('minus').onclick=()=>{bet=Math.max(.2,Math.round((bet-.2)*100)/100);update()};$('plus').onclick=()=>{bet=Math.min(5,Math.round((bet+.2)*100)/100);update()};
 $('auto').onclick=()=>{auto=!auto;$('auto').textContent='AUTO: '+(auto?'SEES':'VÄLJAS');if(auto&&!busy)spin();else clearTimeout(autoTimer)};
-symbols.forEach((s,i)=>{let d=document.createElement('div');d.className='pay';d.innerHTML='<img src="assets/'+s.img+'" alt="'+s.n+'"><strong>'+s.n+'</strong><small>8–9: '+s.p[0]+'× · 10–11: '+s.p[1]+'× · 12+: '+s.p[2]+'×</small>';$('pays').append(d)});
+symbols.forEach((s,i)=>{let d=document.createElement('div');d.className='pay';d.innerHTML='<img src="'+s.img+'" alt="'+s.n+'"><strong>'+s.n+'</strong><small>8–9: '+s.p[0]+'× · 10–11: '+s.p[1]+'× · 12+: '+s.p[2]+'×</small>';$('pays').append(d)});
 fresh();update();
 </script></body></html>
