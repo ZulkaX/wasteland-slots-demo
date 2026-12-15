@@ -328,7 +328,7 @@ body.turbo .tumble-total.bump{animation-duration:.22s!important}
 <section class="hero"><div class="eyebrow">TÜHERMAA · AASTA 2089</div><h1 class="logo">WASTELAND REELS</h1><div class="subtitle">VIIMNE LOOTUS PEITUB JÄRGMISES KEERUTUSES.</div><div class="rule"></div></section>
 <div class="game-top-tools"><button class="add add-mini" id="add" type="button">+ DEMO KREDIIT</button><div class="top-tools-right"><div class="balance-mini"><span>SALDO</span><strong id="balance">€100.00</strong></div><button class="info-btn info-mini" id="infoBtn" type="button">ⓘ INFO</button></div></div>
 <section class="reel-shell"><div class="bonus-status" id="bonusStatus" hidden></div><div class="win-totals" id="winTotals"><div class="tumble-total" id="tumbleTotal">VARINGU VÕIT €0.00</div><div class="bonus-running-total" id="bonusRunningTotal" hidden><span>BOONUSE JOOKSEV VÕIT</span><strong id="bonusRunningValue">€0.00</strong></div></div><div class="bonus-multiplier-display" id="bonusMultiplierDisplay" hidden><span>KOGUTUD KORDAJAD</span><strong id="bonusMultiplierValue">×0</strong><small>RAKENDUB BOONUSE VÕITUDELE</small></div><div class="board" id="board" aria-label="6 korda 5 mänguväli"></div><div class="hit-win-flash" id="hitWinFlash" aria-live="polite"><small>TABAMUSE VÕIT</small><strong id="hitWinAmount">€0.00</strong></div><div class="wasteland-flash" id="wastelandFlash" aria-live="polite"></div><div class="center-win-result" id="centerWinResult"><small>KOGUVÕIT</small><strong id="centerWinAmount">€0.00</strong></div>
-<div class="reel-controls"><div class="reel-bet"><span>PANUS</span><strong id="bet">€0.20</strong></div><div class="reel-spin-row"><button class="round bet-adjust" id="minus" aria-label="Vähenda panust">−</button><button class="spin reel-spin" id="spin">SPIN <span class="free-spins-badge" id="freeSpinsBadge" hidden>15</span></button><button class="round bet-adjust" id="plus" aria-label="Suurenda panust">+</button></div><div class="reel-auto"><button class="auto" id="auto">↻ AUTO: VÄLJAS</button><button class="turbo" id="turbo" aria-pressed="false">⚡ TURBO: VÄLJAS</button></div>
+<div class="reel-controls"><div class="reel-bet"><span>PANUS</span><strong id="bet">€0.20</strong></div><div class="reel-spin-row"><button class="round bet-adjust" id="minus" aria-label="Vähenda panust">−</button><button class="spin reel-spin" id="spin">SPIN</button><button class="round bet-adjust" id="plus" aria-label="Suurenda panust">+</button></div><div class="reel-auto"><button class="auto" id="auto">↻ AUTO: VÄLJAS</button><button class="turbo" id="turbo" aria-pressed="false">⚡ TURBO: VÄLJAS</button></div>
 <div class="bonus-buy-wrap"><button class="bonus-buy" id="buyBonus" type="button">☢ OSTA BOONUS · <span id="bonusBuyPrice">€20.00</span></button><small>15 TASUTA KEERUTUST · 100× PANUS</small></div></div></section>
 <div class="message" id="message" hidden>Vajuta SPIN — mäng kasutab ainult demokrediiti.</div>
 
@@ -370,6 +370,12 @@ const RTP_PAY_SCALE=0.64; // Kalibreeritud 500 000 tasulise keerutuse simulatsio
 const moneyRound=n=>Math.round((n+Number.EPSILON)*100)/100;
 const $=id=>document.getElementById(id),fmt=n=>'€'+n.toFixed(2);function choose(){if(Math.random()<.02)return {id:'scatter',file:'scatter.webp',name:'SCATTER'};if(Math.random()<.035){let value=2+Math.floor(Math.random()*9);return {id:'multiplier',value,file:`multiplier-${value}x.webp`,name:`${value}X KORDAJA`}}let total=symbols.reduce((a,s)=>a+s.weight,0),r=Math.random()*total;for(let s of symbols){r-=s.weight;if(r<=0)return s}return symbols[0]}
 function updateBonusStatus(){
+ const spinButton=$('spin');
+ if(spinButton){
+  const showFreeSpinCount=bonusActive;
+  spinButton.textContent=showFreeSpinCount?'TASUTA KEERUTUSI '+freeSpins:'SPIN';
+  spinButton.classList.toggle('bonus-count',showFreeSpinCount);
+ }
  const el=$('bonusStatus');if(!el)return;
  el.hidden=true;
  document.body.classList.toggle('bonus-mode',bonusActive);
@@ -733,6 +739,15 @@ body.turbo .reel-shell,body.turbo #board{width:100%;max-width:100%;transform:non
  min-width:0!important;height:20px!important;padding:0 6px!important;
  border-radius:14px!important;font-size:8px!important;letter-spacing:.25px!important;
  white-space:nowrap!important;box-shadow:0 0 7px #ffd36b99!important;
+}
+</style><style>
+/* Boonuse ajal kasutab suur SPIN-nupp kogu pinda tasuta keerutuste arvu näitamiseks. */
+.reel-spin.bonus-count{
+ font-size:clamp(12px,4.1vw,17px)!important;
+ letter-spacing:.35px!important;
+ white-space:nowrap!important;
+ padding-left:5px!important;
+ padding-right:5px!important;
 }
 </style></body></html>
 
