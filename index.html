@@ -146,7 +146,7 @@ button{font:inherit;color:inherit;cursor:pointer}.page{position:relative;z-index
 .bonus-buy:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.6)}
 .bonus-buy-wrap small{font:800 8px Arial,sans-serif;letter-spacing:1.2px;color:#bba47a}
 </style></head>
-<body><main class="page">
+<body><div class="bonus-intro" id="bonusIntro" aria-live="polite"><div class="bonus-intro-title">WASTELAND SPINS</div><div class="bonus-intro-sub">ELLUJÄÄMINE ALGAB</div></div><main class="page>
 
 <section class="hero"><div class="eyebrow">TÜHERMAA · AASTA 2089</div><h1 class="logo">WASTELAND REELS</h1><div class="subtitle">VIIMNE LOOTUS PEITUB JÄRGMISES KEERUTUSES.</div><div class="rule"></div></section>
 <div class="game-top-tools"><button class="add add-mini" id="add" type="button">+ DEMO KREDIIT</button><div class="top-tools-right"><div class="balance-mini"><span>SALDO</span><strong id="balance">€100.00</strong></div><button class="info-btn info-mini" id="infoBtn" type="button">ⓘ INFO</button></div></div>
@@ -186,12 +186,18 @@ const $=id=>document.getElementById(id),fmt=n=>'€'+n.toFixed(2);function choos
 function updateBonusStatus(){
  const el=$('bonusStatus');if(!el)return;
  el.hidden=!bonusActive;
+ document.body.classList.toggle('bonus-mode',bonusActive);
  if(bonusActive)el.textContent=`TASUTA KEERUTUSI: ${freeSpins}  ·  KOGUTUD KORDAJA: ×${bonusMultiplier}  ·  BOONUSE VÕIT: ${fmt(bonusRoundWin)}`;
 }
 function render(dropIndices=[],animateAll=false){const root=$('board');root.innerHTML='';board.forEach((s,i)=>{let d=document.createElement('div');d.className=(s.id==='multiplier'?'cell multiplier':'cell')+((animateAll||dropIndices.includes(i))?' drop':'');if(animateAll||dropIndices.includes(i))d.style.animationDelay=((i%6)*.075+Math.floor(i/6)*.025)+'s';d.innerHTML=`<img src="./${s.file}" alt="${s.name}">`;root.append(d)});$('balance').textContent=fmt(balance);if($('lastwin'))$('lastwin').textContent=fmt(last);$('bet').textContent=fmt(bet);if($('bonusBuyPrice'))$('bonusBuyPrice').textContent=fmt(bet*100);if($('freepill'))$('freepill').textContent='TASUTA: '+freeSpins;updateBonusStatus()}
 function makeBoard(){board=Array.from({length:30},choose);render()}
 function renderPays(){const root=$('infoPays');if(root){root.innerHTML='';symbols.forEach(sym=>{let d=document.createElement('div');d.className='info-pay';d.innerHTML=`<img src="./${sym.file}" alt="${sym.name}"><div><b>${sym.name}</b><small>8–9: ${fmt(sym.pays[0]*bet/2*RTP_PAY_SCALE)}<br>10–11: ${fmt(sym.pays[1]*bet/2*RTP_PAY_SCALE)}<br>12–30: ${fmt(sym.pays[2]*bet/2*RTP_PAY_SCALE)}</small></div>`;root.append(d)})}if($('scatter4Pay'))$('scatter4Pay').textContent=fmt(6*bet/2);if($('scatter5Pay'))$('scatter5Pay').textContent=fmt(10*bet/2);if($('scatter6Pay'))$('scatter6Pay').textContent=fmt(200*bet/2)}
 function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
+async function showBonusIntro(){
+ const el=$('bonusIntro');if(!el)return;
+ el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
+ await sleep(2300);el.classList.remove('show');
+}
 function showMultiplier(value){const el=$('wastelandFlash');if(!el)return;el.textContent='×'+value+' KORDAJA';el.classList.remove('show');void el.offsetWidth;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1250)}
 function showTumbleTotal(value){const el=$('tumbleTotal');el.textContent='VARINGU VÕIT '+fmt(value);el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
 function showCellWinLabels(wins){const amount=wins.reduce((sum,w)=>sum+w.s.pays[(w.ids.length>=12)?2:(w.ids.length>=10)?1:0]*(bet/2)*RTP_PAY_SCALE,0);const el=$('hitWinFlash');$('hitWinAmount').textContent=fmt(amount);el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(window.__hitWinTimer);window.__hitWinTimer=setTimeout(()=>el.classList.remove('show'),1050)}
@@ -237,7 +243,7 @@ let scatterCount=board.filter(s=>s.id==='scatter').length;
 let scatterPay=scatterCount>=6?200:scatterCount===5?10:scatterCount===4?6:0;
 if(!isFree&&scatterCount>=4){
  bonusActive=true;bonusMultiplier=0;bonusRoundWin=0;freeSpins+=15;
- $('message').textContent='SCATTER! BOONUSVOOR: 15 TASUTA KEERUTUST';render();await sleep(650);
+ $('message').textContent='SCATTER! BOONUSVOOR: 15 TASUTA KEERUTUST';render();await showBonusIntro();
 }else if(isFree&&scatterCount>=3){
  freeSpins+=5;$('message').textContent='BOONUSE KORDUSKÄIVITUS! +5 TASUTA KEERUTUST';render();await sleep(650);
 }
@@ -326,7 +332,7 @@ if(isFree&&freeSpins===0){
 $('tumbleTotal').hidden=false;$('tumbleTotal').textContent='VARINGU VÕIT €0.00';busy=false;$('spin').disabled=false;if(auto)autoTimer=setTimeout(spin,1000)}
 function syncAuto(){$('auto').textContent=auto?'↻ AUTO: SEES':'↻ AUTO: VÄLJAS'}
 $('spin').onclick=()=>{if(auto){auto=false;clearTimeout(autoTimer);syncAuto()}spin()};$('minus').onclick=()=>{bet=Math.max(.2,Math.round((bet-.2)*100)/100);render();renderPays()};$('plus').onclick=()=>{bet=Math.min(5,Math.round((bet+.2)*100)/100);render();renderPays()};$('add').onclick=()=>{balance+=50;render();$('message').textContent='Lisatud €50 demokrediiti.'};$('auto').onclick=()=>{auto=!auto;syncAuto();if(auto&&!busy)spin();else clearTimeout(autoTimer)};
-$('buyBonus').onclick=()=>{
+$('buyBonus').onclick=async()=>{
  if(busy||bonusActive||freeSpins>0)return;
  const cost=moneyRound(bet*100);
  if(balance+1e-8<cost){$('message').textContent='Saldo ei ole piisav boonuse ostmiseks.';return}
@@ -334,6 +340,7 @@ $('buyBonus').onclick=()=>{
  bonusActive=true;bonusMultiplier=0;bonusRoundWin=0;freeSpins=15;
  $('message').textContent='BOONUS OSTETUD! 15 TASUTA KEERUTUST';
  render();
+ await showBonusIntro();
  spin();
 };
 if($('wins'))$('wins').onclick=()=>$('message').textContent='See on tasuta demomäng — pärisraha ei kasutata.';
@@ -343,3 +350,12 @@ $('infoModal').addEventListener('click',e=>{if(e.target===$('infoModal')){$('inf
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('infoModal').hidden=true;$('infoModal').style.display='none'}});
 makeBoard();renderPays();syncAuto();
 </script></body></html>
+
+<style>
+body.bonus-mode::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.36);z-index:80;pointer-events:none}
+.bonus-intro{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(0,0,0,.22);opacity:0;visibility:hidden;pointer-events:none}
+.bonus-intro.show{visibility:visible;animation:bonusIntroFade 2.3s ease both}
+.bonus-intro-title{font-family:Impact,'Arial Black',sans-serif;font-size:clamp(38px,9vw,88px);font-weight:1000;letter-spacing:clamp(3px,1vw,10px);text-align:center;color:#ffe6a0;text-shadow:0 0 8px #fff0b0,0 0 20px #e6a43b,0 0 42px #bd641b,0 5px 12px #000}
+.bonus-intro-sub{font:900 11px Arial,sans-serif;letter-spacing:5px;color:#e8c98c;text-shadow:0 2px 6px #000}
+@keyframes bonusIntroFade{0%{opacity:0;transform:scale(.88)}12%,78%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.04)}}
+</style>
