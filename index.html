@@ -450,7 +450,23 @@ function updateBonusStatus(){
    button.title=betLocked?'Panus on boonuse ajal lukus':'Muuda panust';
   }
  });
+ requestAnimationFrame(updateWinTotalPosition);
 }
+function updateWinTotalPosition(){
+ const totals=$('winTotals');
+ const shell=totals?.parentElement;
+ const boardEl=$('board');
+ if(!totals||!shell||!boardEl)return;
+ if(document.body.classList.contains('bonus-mode')){
+  totals.style.removeProperty('--win-center-y');
+  return;
+ }
+ const shellRect=shell.getBoundingClientRect();
+ const boardRect=boardEl.getBoundingClientRect();
+ const centerY=boardRect.top-shellRect.top+boardRect.height/2-shell.clientTop;
+ totals.style.setProperty('--win-center-y',centerY+'px');
+}
+window.addEventListener('resize',()=>requestAnimationFrame(updateWinTotalPosition),{passive:true});
 function render(dropIndices=[],animateAll=false){const root=$('board');root.innerHTML='';board.forEach((s,i)=>{let d=document.createElement('div');d.className='cell'+(s.id==='multiplier'?' multiplier':'')+(s.id==='scatter'?' scatter':'')+((animateAll||dropIndices.includes(i))?' drop':'');if(animateAll||dropIndices.includes(i))d.style.animationDelay=(i*(turbo?.024:.09))+'s';d.innerHTML=`<img src="./${s.file}" alt="${s.name}">`;root.append(d)});$('balance').textContent=fmt(balance);if($('lastwin'))$('lastwin').textContent=fmt(last);$('bet').textContent=fmt(bet);if($('bonusBuyPrice'))$('bonusBuyPrice').textContent=fmt(bet*100);if($('freepill'))$('freepill').textContent='TASUTA: '+freeSpins;updatePlayerNameTag();savePlayerProgress();updateBonusStatus()}
 
 async function animateDropSequence(origins){
@@ -964,6 +980,73 @@ body.turbo .reel-shell,body.turbo #board{width:100%;max-width:100%;transform:non
 .player-name-mini span{font:800 7px Arial,sans-serif;letter-spacing:1.3px;color:#bda77d}
 .player-name-mini strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f1d58f;font:800 11px Arial,sans-serif}
 @media(max-width:560px){.player-name-mini{max-width:92px;padding:3px 6px}.player-name-mini strong{font-size:9px}.player-name-mini span{font-size:6px}}
+<style id="normal-win-center-and-topbar-alignment">
+/* Tavarežiimis asub varingu võidukast mängulaua keskel; boonuses jääb ülemisse võidurea paigutusse. */
+body:not(.bonus-mode) #winTotals{
+ position:absolute!important;
+ z-index:24!important;
+ top:var(--win-center-y,50%)!important;
+ left:50%!important;
+ right:auto!important;
+ transform:translate(-50%,-50%)!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:100%!important;
+ max-width:100%!important;
+ margin:0!important;
+ padding:0!important;
+ grid-template-columns:none!important;
+ pointer-events:none!important;
+}
+body:not(.bonus-mode) #winTotals .tumble-total{
+ position:relative!important;
+ top:auto!important;
+ right:auto!important;
+ bottom:auto!important;
+ left:auto!important;
+ transform:none!important;
+ align-self:center!important;
+ width:auto!important;
+ min-width:min(270px,75%)!important;
+ max-width:92%!important;
+ margin:0!important;
+ white-space:normal!important;
+}
+body:not(.bonus-mode) #winTotals .bonus-running-total{display:none!important}
+
+/* Joonda demo-krediidi nupp saldo ja parempoolsete juhtnuppudega samale teljele. */
+.game-top-tools{align-items:center!important}
+.game-top-tools>.add-mini{
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ align-self:center!important;
+ flex:0 0 auto!important;
+ box-sizing:border-box!important;
+ height:34px!important;
+ min-height:34px!important;
+ margin:0!important;
+ padding:0 13px!important;
+ line-height:1!important;
+ vertical-align:middle!important;
+ transform:none!important;
+}
+.game-top-tools>.top-tools-right{
+ align-self:center!important;
+ min-height:34px;
+}
+.game-top-tools>.top-tools-right>*{align-self:center}
+@media(max-width:560px){
+ .game-top-tools>.add-mini{
+  height:29px!important;
+  min-height:29px!important;
+  padding:0 8px!important;
+  font-size:8px!important;
+ }
+ .game-top-tools>.top-tools-right{min-height:29px}
+}
+</style>
 </body></html>
 
 
