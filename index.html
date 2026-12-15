@@ -467,7 +467,7 @@ function updateWinTotalPosition(){
  }
  const shellRect=shell.getBoundingClientRect();
  const boardRect=boardEl.getBoundingClientRect();
- const centerY=boardRect.top-shellRect.top+boardRect.height/2-shell.clientTop;
+ const centerY=boardRect.top-shellRect.top+24-shell.clientTop; // kast paikneb mängulaua ülaservas, horisontaalselt keskel
  const set=(el,prop,value)=>el.style.setProperty(prop,value,'important');
  set(totals,'position','absolute');
  set(totals,'top',centerY+'px');
