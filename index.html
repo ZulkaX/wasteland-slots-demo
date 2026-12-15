@@ -381,7 +381,7 @@ function updateBonusStatus(){
  if(running)running.hidden=!bonusActive;
  if(runningValue)runningValue.textContent=fmt(bonusRoundWin);
 }
-function render(dropIndices=[],animateAll=false){const root=$('board');root.innerHTML='';board.forEach((s,i)=>{let d=document.createElement('div');d.className='cell'+(s.id==='multiplier'?' multiplier':'')+(s.id==='scatter'?' scatter':'')+((animateAll||dropIndices.includes(i))?' drop':'');if(animateAll||dropIndices.includes(i))d.style.animationDelay=((i%6)*.075+Math.floor(i/6)*.025)+'s';d.innerHTML=`<img src="./${s.file}" alt="${s.name}">`;root.append(d)});$('balance').textContent=fmt(balance);if($('lastwin'))$('lastwin').textContent=fmt(last);$('bet').textContent=fmt(bet);if($('bonusBuyPrice'))$('bonusBuyPrice').textContent=fmt(bet*100);if($('freepill'))$('freepill').textContent='TASUTA: '+freeSpins;updateBonusStatus()}
+function render(dropIndices=[],animateAll=false){const root=$('board');root.innerHTML='';board.forEach((s,i)=>{let d=document.createElement('div');d.className='cell'+(s.id==='multiplier'?' multiplier':'')+(s.id==='scatter'?' scatter':'')+((animateAll||dropIndices.includes(i))?' drop':'');if(animateAll||dropIndices.includes(i))d.style.animationDelay=(Math.floor(i/6)*.16+(i%6)*.018)+'s';d.innerHTML=`<img src="./${s.file}" alt="${s.name}">`;root.append(d)});$('balance').textContent=fmt(balance);if($('lastwin'))$('lastwin').textContent=fmt(last);$('bet').textContent=fmt(bet);if($('bonusBuyPrice'))$('bonusBuyPrice').textContent=fmt(bet*100);if($('freepill'))$('freepill').textContent='TASUTA: '+freeSpins;updateBonusStatus()}
 function makeBoard(){board=Array.from({length:30},choose);render()}
 function renderPays(){const root=$('infoPays');if(root){root.innerHTML='';symbols.forEach(sym=>{let d=document.createElement('div');d.className='info-pay';d.innerHTML=`<img src="./${sym.file}" alt="${sym.name}"><div><b>${sym.name}</b><small>8–9: ${fmt(sym.pays[0]*bet/2*RTP_PAY_SCALE)}<br>10–11: ${fmt(sym.pays[1]*bet/2*RTP_PAY_SCALE)}<br>12–30: ${fmt(sym.pays[2]*bet/2*RTP_PAY_SCALE)}</small></div>`;root.append(d)})}if($('scatter4Pay'))$('scatter4Pay').textContent=fmt(6*bet/2);if($('scatter5Pay'))$('scatter5Pay').textContent=fmt(10*bet/2);if($('scatter6Pay'))$('scatter6Pay').textContent=fmt(200*bet/2)}
 function sleep(ms){return new Promise(r=>setTimeout(r,ms))}function gameSleep(ms){return sleep(ms*(turbo?0.48:1))}
@@ -555,6 +555,35 @@ $('infoClose').onclick=()=>{$('infoModal').hidden=true;$('infoModal').style.disp
 $('infoModal').addEventListener('click',e=>{if(e.target===$('infoModal')){$('infoModal').hidden=true;$('infoModal').style.display='none'}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('infoModal').hidden=true;$('infoModal').style.display='none'}});
 makeBoard();renderPays();syncAuto();
-</script></body></html>
+</script><style>
+/* Hoia AUTO/TURBO juhtnupud samas reas, et lüliti ei muudaks mängulaua mõõte. */
+.reel-auto{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;width:100%;gap:8px}
+.reel-auto .auto,.reel-auto .turbo{width:100%;min-width:0;box-sizing:border-box;white-space:nowrap}
+body.turbo .reel-shell,body.turbo #board{width:100%;max-width:100%;transform:none}
+</style><style>
+/* SCATTERi eristuv kuldne kujundus – hoiab nähtava kuma ka kukkumise ajal */
+#board .cell.scatter{
+  z-index:12!important;
+  overflow:visible!important;
+  border:2px solid #ffd66b!important;
+  border-radius:12px!important;
+  background:radial-gradient(circle,rgba(255,214,107,.32),rgba(115,55,12,.28) 62%,rgba(12,10,7,.94))!important;
+  box-shadow:0 0 0 2px rgba(255,184,62,.45),0 0 14px 5px rgba(255,188,65,.82),inset 0 0 15px rgba(255,221,135,.45)!important;
+  animation:scatterCellGlow 1.25s ease-in-out infinite alternate!important;
+}
+#board .cell.scatter img{
+  position:relative!important;z-index:3!important;
+  filter:drop-shadow(0 0 5px #fff4bd) drop-shadow(0 0 13px #ffc247) drop-shadow(0 0 24px #ff8b24)!important;
+  animation:scatterSymbolPulse 1.25s ease-in-out infinite alternate!important;
+}
+#board .cell.scatter:before{
+  content:""!important;display:block!important;position:absolute!important;inset:5%!important;
+  border:1px solid rgba(255,224,145,.9)!important;border-radius:10px!important;
+  box-shadow:inset 0 0 12px #ffc24799,0 0 12px #ffb52e99!important;
+  pointer-events:none!important;z-index:2!important;
+}
+@keyframes scatterCellGlow{from{box-shadow:0 0 0 2px #ffb83f55,0 0 9px 2px #ffb83f88,inset 0 0 9px #ffdd8755}to{box-shadow:0 0 0 3px #ffe08a99,0 0 22px 8px #ffb83fee,inset 0 0 20px #ffdd87aa}}
+@keyframes scatterSymbolPulse{from{transform:scale(1);filter:drop-shadow(0 0 4px #fff4bd) drop-shadow(0 0 10px #ffc247)}to{transform:scale(1.07);filter:drop-shadow(0 0 9px #fff4bd) drop-shadow(0 0 20px #ff9f26) drop-shadow(0 0 28px #ff7b20)}}
+</style></body></html>
 
 
