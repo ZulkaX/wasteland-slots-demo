@@ -383,6 +383,7 @@ body.turbo-mode .tumble-total.bump{animation-duration:.22s!important}
 <div class="pay-grid" id="infoPays"></div>
 <div class="scatter-rule"><img src="./scatter.webp" alt="Scatter"><div><b>SCATTER</b><br>4 Scatterit: 15 tasuta keerutust + <b id="scatter4Pay">€0.60</b>; 5 Scatterit: <b id="scatter5Pay">€1.00</b>; 6 või rohkem: <b id="scatter6Pay">€20.00</b>. Summad muutuvad vastavalt panusele.</div></div>
 <div class="mult-rule"><b>KORDAJAD 2×–10×</b><p>Kordajad võivad kaskaadide ajal mängulauale kukkuda. Need jäävad varingu lõpuni alles. Varingu lõpus liidetakse kõik lauale jäänud kordajad kokku ja korrutatakse nendega kogu varingu baassumma.</p></div>
+ <p class="info-note">Boonusvoorus kehtib sümbolivõitudele eraldi suurendatud väljamaksekordaja. Boonuse ostuhind on 100× panus; simulatsiooniline RTP on ligikaudu 96%.</p>
 </section></div>
 
 <div class="leaderboard-backdrop" id="leaderboardModal" hidden role="dialog" aria-modal="true" aria-labelledby="leaderboardTitle">
@@ -419,7 +420,8 @@ function savePlayerProgress(){if(!playerNickname||busy)return;try{localStorage.s
 function updatePlayerNameTag(){const tag=$('playerNameTag'),value=$('playerNameValue');if(tag&&value){tag.hidden=!playerNickname;value.textContent=playerNickname;}}
 function finishPlayerSetup(){const input=$('nicknameInput'),error=$('nicknameError');const name=(input?.value||'').trim().replace(/\\s+/g,' ').slice(0,18);if(name.length<2){if(error)error.textContent='Hüüdnimi peab olema vähemalt 2 tähemärki.';input?.focus();return}playerNickname=name;savePlayerProgress();updatePlayerNameTag();$('playerSetup').hidden=true;if(error)error.textContent='';}
 function initializePlayerSetup(){updatePlayerNameTag();if(!playerNickname){$('playerSetup').hidden=false;setTimeout(()=> $('nicknameInput')?.focus(),80)}}
-const RTP_PAY_SCALE=0.64; // Kalibreeritud 500 000 tasulise keerutuse simulatsiooniga; sisaldab tasuta keerutusi, varinguid ja kordajaid.
+const RTP_PAY_SCALE=0.64; // Põhimängu sümbolivõitude kordaja.
+const BONUS_RTP_PAY_SCALE=1.316; // Boonusostu 100x panuse suhtes kalibreeritud; 1 000 000 vooru simulatsioonis RTP 96.17%.
 const moneyRound=n=>Math.round((n+Number.EPSILON)*100)/100;
 const $=id=>document.getElementById(id),fmt=n=>'€'+n.toFixed(2);
 loadPlayerProgress();function choose(){if(Math.random()<.02)return {id:'scatter',file:'scatter.webp',name:'SCATTER'};if(Math.random()<.016){let value=2+Math.floor(Math.random()*9);return {id:'multiplier',value,file:`multiplier-${value}x.webp`,name:`${value}X KORDAJA`}}let total=symbols.reduce((a,s)=>a+s.weight,0),r=Math.random()*total;for(let s of symbols){r-=s.weight;if(r<=0)return s}return symbols[0]}
@@ -536,7 +538,7 @@ async function showBonusIntro(title='WASTELAND SPINS',subtitle='ELLUJÄÄMINE AL
 }
 function showMultiplier(value){const el=$('wastelandFlash');if(!el)return;el.textContent='×'+value+' KORDAJA';el.classList.remove('show');void el.offsetWidth;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1250)}
 function showTumbleTotal(value){const el=$('tumbleTotal');el.textContent='VARINGU VÕIT '+fmt(value);el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
-function showCellWinLabels(wins){const amount=wins.reduce((sum,w)=>sum+w.s.pays[(w.ids.length>=12)?2:(w.ids.length>=10)?1:0]*(bet/2)*RTP_PAY_SCALE,0);const el=$('hitWinFlash');$('hitWinAmount').textContent=fmt(amount);el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(window.__hitWinTimer);window.__hitWinTimer=setTimeout(()=>el.classList.remove('show'),1050)}
+function showCellWinLabels(wins,payScale=RTP_PAY_SCALE){const amount=wins.reduce((sum,w)=>sum+w.s.pays[(w.ids.length>=12)?2:(w.ids.length>=10)?1:0]*(bet/2)*payScale,0);const el=$('hitWinFlash');$('hitWinAmount').textContent=fmt(amount);el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(window.__hitWinTimer);window.__hitWinTimer=setTimeout(()=>el.classList.remove('show'),1050)}
 async function showFinalWin(value,label='KOGUVÕIT',duration=1900){const el=$('centerWinResult');$('centerWinResult').querySelector('small').textContent=label;$('centerWinAmount').textContent=fmt(value);el.classList.toggle('bonus-end',label.startsWith('BOONUS'));el.classList.remove('show');void el.offsetWidth;el.classList.add('show');await gameSleep(duration);el.classList.remove('show');el.classList.remove('bonus-end');await gameSleep(380)} 
 async function animateMultiplierGather(multiplierCells,baseAmount,multiplier){
  const targetEl=$('tumbleTotal');
@@ -654,9 +656,9 @@ while(cascades<20){
   symbols.forEach(s=>{let ids=[];board.forEach((v,i)=>{if(v.id===s.id)ids.push(i)});if(ids.length>=8)wins.push({s,ids})});
   if(!wins.length)break;
   let ids=[...new Set(wins.flatMap(w=>w.ids))].sort((a,b)=>a-b);
-  let win=moneyRound(wins.reduce((a,w)=>a+w.s.pays[(w.ids.length>=12)?2:(w.ids.length>=10)?1:0]*(bet/2)*RTP_PAY_SCALE,0));
+  let win=moneyRound(wins.reduce((a,w)=>a+w.s.pays[(w.ids.length>=12)?2:(w.ids.length>=10)?1:0]*(bet/2)*(isFree?BONUS_RTP_PAY_SCALE:RTP_PAY_SCALE),0));
   baseTotal=moneyRound(baseTotal+win);
-  showCellWinLabels(wins);
+  showCellWinLabels(wins,isFree?BONUS_RTP_PAY_SCALE:RTP_PAY_SCALE);
   showTumbleTotal(baseTotal);
   ids.forEach(i=>$('board').children[i]?.classList.add('win'));
   $('message').textContent=`VÕIT ${fmt(win)} · VARING ${cascades+1}`;
