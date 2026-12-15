@@ -396,23 +396,38 @@ function render(dropIndices=[],animateAll=false){const root=$('board');root.inne
 async function animateDropSequence(indices){
  const root=$('board');
  const ordered=[...new Set(indices)].filter(i=>Number.isInteger(i)&&i>=0&&i<30).sort((a,b)=>a-b);
- const stagger=turbo?22:95;
- const duration=turbo?190:540;
- const active=[];
- for(const index of ordered){
-  const cell=root.children[index];
-  if(cell){
+ const duration=turbo?150:360;
+ const stagger=turbo?22:65;
+ // Hide every moving symbol before the browser paints the new board.
+ // This includes Scatter, so its glow cannot reveal it before its turn.
+ const targets=ordered.map(index=>({index,cell:root.children[index]})).filter(x=>x.cell);
+ targets.forEach(({cell})=>cell.classList.add('drop-pending'));
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ // Finish one row before starting the next; within each row, move left to right.
+ for(let row=0;row<5;row++){
+  const rowTargets=targets.filter(x=>Math.floor(x.index/6)===row);
+  const animations=[];
+  for(let col=0;col<6;col++){
+   const target=rowTargets.find(x=>x.index%6===col);
+   if(!target)continue;
+   const {cell}=target;
    const animation=cell.animate([
-    {opacity:0,transform:'translateY(-145%) scale(.94)',filter:'blur(3px)'},
-    {opacity:1,transform:'translateY(7%) scale(1.015)',filter:'blur(0px)',offset:.72},
-    {opacity:1,transform:'translateY(-2%) scale(1)',filter:'blur(0px)',offset:.88},
+    {opacity:0,transform:'translateY(-125%) scale(.96)',filter:'blur(2px)'},
+    {opacity:1,transform:'translateY(5%) scale(1.012)',filter:'blur(0px)',offset:.76},
+    {opacity:1,transform:'translateY(-1.5%) scale(1)',filter:'blur(0px)',offset:.9},
     {opacity:1,transform:'translateY(0) scale(1)',filter:'blur(0px)'}
-   ],{duration,easing:'cubic-bezier(.18,.72,.25,1)',fill:'both'});
-   active.push(animation.finished.catch(()=>{}));
+   ],{duration,easing:'cubic-bezier(.2,.72,.25,1)',fill:'both'});
+   animations.push({cell,animation});
+   await sleep(stagger);
   }
-  await sleep(stagger);
+  await Promise.all(animations.map(({animation})=>animation.finished.catch(()=>{})));
+  // Remove the hidden state while the final animation frame is still applied,
+  // then cancel the fill effect to hand rendering back to the cell's normal CSS.
+  animations.forEach(({cell,animation})=>{
+   cell.classList.remove('drop-pending');
+   animation.cancel();
+  });
  }
- await Promise.all(active);
 }
 
 function makeBoard(){board=Array.from({length:30},choose);render()}
@@ -465,7 +480,7 @@ async function animateMultiplierGather(multiplierCells,baseAmount,multiplier){
  await gameSleep(1050);
 }
 
-async function spin(){if(busy)return;const isFree=freeSpins>0;if(!isFree&&balance+1e-8<bet){$('message').textContent='Saldo ei ole piisav. Lisa demokrediiti.';auto=false;syncAuto();return}busy=true;$('spin').disabled=true;$('tumbleTotal').hidden=false;$('tumbleTotal').textContent='VARINGU VÕIT €0.00';if(isFree)freeSpins--;else balance-=bet;last=0;render();$('message').textContent=isFree?'TASUTA KEERUTUS…':'SÜMBOLID KUKUVAD…';board=Array.from({length:30},choose);render([],true);await gameSleep(2050)
+async function spin(){if(busy)return;const isFree=freeSpins>0;if(!isFree&&balance+1e-8<bet){$('message').textContent='Saldo ei ole piisav. Lisa demokrediiti.';auto=false;syncAuto();return}busy=true;$('spin').disabled=true;$('tumbleTotal').hidden=false;$('tumbleTotal').textContent='VARINGU VÕIT €0.00';if(isFree)freeSpins--;else balance-=bet;last=0;render();$('message').textContent=isFree?'TASUTA KEERUTUS…':'SÜMBOLID KUKUVAD…';board=Array.from({length:30},choose);render();await animateDropSequence(Array.from({length:30},(_,i)=>i))
 let scatterCount=board.filter(s=>s.id==='scatter').length;
 let scatterPay=scatterCount>=6?200:scatterCount===5?10:scatterCount===4?6:0;
 if(!isFree&&scatterCount>=4){
@@ -662,6 +677,14 @@ body.turbo .reel-shell,body.turbo #board{width:100%;max-width:100%;transform:non
 .round:disabled,.round.bet-locked{
  opacity:.42!important;filter:grayscale(.75)!important;cursor:not-allowed!important;
  box-shadow:0 2px 5px #0007!important;
+}
+</style><style>
+/* Kõik kukkumist ootavad sümbolid on peidus, sh SCATTER ja selle kuma. */
+#board .cell.drop-pending,
+#board .cell.scatter.drop-pending{
+ opacity:0!important;
+ transform:translateY(-125%) scale(.96)!important;
+ visibility:visible!important;
 }
 </style></body></html>
 
