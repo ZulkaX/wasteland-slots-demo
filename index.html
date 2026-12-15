@@ -381,7 +381,7 @@ function updateBonusStatus(){
  if(running)running.hidden=!bonusActive;
  if(runningValue)runningValue.textContent=fmt(bonusRoundWin);
 }
-function render(dropIndices=[],animateAll=false){const root=$('board');root.innerHTML='';board.forEach((s,i)=>{let d=document.createElement('div');d.className='cell'+(s.id==='multiplier'?' multiplier':'')+(s.id==='scatter'?' scatter':'')+((animateAll||dropIndices.includes(i))?' drop':'');if(animateAll||dropIndices.includes(i))d.style.animationDelay=(Math.floor(i/6)*.16+(i%6)*.018)+'s';d.innerHTML=`<img src="./${s.file}" alt="${s.name}">`;root.append(d)});$('balance').textContent=fmt(balance);if($('lastwin'))$('lastwin').textContent=fmt(last);$('bet').textContent=fmt(bet);if($('bonusBuyPrice'))$('bonusBuyPrice').textContent=fmt(bet*100);if($('freepill'))$('freepill').textContent='TASUTA: '+freeSpins;updateBonusStatus()}
+function render(dropIndices=[],animateAll=false){const root=$('board');root.innerHTML='';board.forEach((s,i)=>{let d=document.createElement('div');d.className='cell'+(s.id==='multiplier'?' multiplier':'')+(s.id==='scatter'?' scatter':'')+((animateAll||dropIndices.includes(i))?' drop':'');if(animateAll||dropIndices.includes(i))d.style.animationDelay=(i*(turbo?.024:.09))+'s';d.innerHTML=`<img src="./${s.file}" alt="${s.name}">`;root.append(d)});$('balance').textContent=fmt(balance);if($('lastwin'))$('lastwin').textContent=fmt(last);$('bet').textContent=fmt(bet);if($('bonusBuyPrice'))$('bonusBuyPrice').textContent=fmt(bet*100);if($('freepill'))$('freepill').textContent='TASUTA: '+freeSpins;updateBonusStatus()}
 function makeBoard(){board=Array.from({length:30},choose);render()}
 function renderPays(){const root=$('infoPays');if(root){root.innerHTML='';symbols.forEach(sym=>{let d=document.createElement('div');d.className='info-pay';d.innerHTML=`<img src="./${sym.file}" alt="${sym.name}"><div><b>${sym.name}</b><small>8–9: ${fmt(sym.pays[0]*bet/2*RTP_PAY_SCALE)}<br>10–11: ${fmt(sym.pays[1]*bet/2*RTP_PAY_SCALE)}<br>12–30: ${fmt(sym.pays[2]*bet/2*RTP_PAY_SCALE)}</small></div>`;root.append(d)})}if($('scatter4Pay'))$('scatter4Pay').textContent=fmt(6*bet/2);if($('scatter5Pay'))$('scatter5Pay').textContent=fmt(10*bet/2);if($('scatter6Pay'))$('scatter6Pay').textContent=fmt(200*bet/2)}
 function sleep(ms){return new Promise(r=>setTimeout(r,ms))}function gameSleep(ms){return sleep(ms*(turbo?0.48:1))}
@@ -395,7 +395,7 @@ async function showBonusIntro(title='WASTELAND SPINS',subtitle='ELLUJÄÄMINE AL
 function showMultiplier(value){const el=$('wastelandFlash');if(!el)return;el.textContent='×'+value+' KORDAJA';el.classList.remove('show');void el.offsetWidth;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1250)}
 function showTumbleTotal(value){const el=$('tumbleTotal');el.textContent='VARINGU VÕIT '+fmt(value);el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
 function showCellWinLabels(wins){const amount=wins.reduce((sum,w)=>sum+w.s.pays[(w.ids.length>=12)?2:(w.ids.length>=10)?1:0]*(bet/2)*RTP_PAY_SCALE,0);const el=$('hitWinFlash');$('hitWinAmount').textContent=fmt(amount);el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(window.__hitWinTimer);window.__hitWinTimer=setTimeout(()=>el.classList.remove('show'),1050)}
-async function showFinalWin(value){const el=$('centerWinResult');$('centerWinAmount').textContent=fmt(value);el.classList.remove('show');void el.offsetWidth;el.classList.add('show');await gameSleep(1900);el.classList.remove('show');await gameSleep(380)} 
+async function showFinalWin(value,label='KOGUVÕIT',duration=1900){const el=$('centerWinResult');$('centerWinResult').querySelector('small').textContent=label;$('centerWinAmount').textContent=fmt(value);el.classList.toggle('bonus-end',label.startsWith('BOONUS'));el.classList.remove('show');void el.offsetWidth;el.classList.add('show');await gameSleep(duration);el.classList.remove('show');el.classList.remove('bonus-end');await gameSleep(380)} 
 async function animateMultiplierGather(multiplierCells,baseAmount,multiplier){
  const targetEl=$('tumbleTotal');
  const tr=targetEl.getBoundingClientRect();
@@ -485,7 +485,7 @@ while(cascades<20){
   board=nextBoard;
   render(dropIndices);
   cascades++;
-  await gameSleep(1450);
+  await gameSleep(4000);
 }
 // Kõik pärast viimast kaskaadi lauale jäänud kordajad liidetakse kokku
 // ning rakendatakse kogu varingu baassummale täpselt üks kord.
@@ -520,7 +520,7 @@ $('message').textContent=total?`KOKKUVÕIT ${fmt(total)} · ${cascades} KUKKUMIS
 if(!isFree&&total>0){await showFinalWin(total)}
 if(isFree&&freeSpins===0){
  $('message').textContent=`BOONUSVOOR LÄBI · KOGUVÕIT ${fmt(bonusRoundWin)} · KORDAJA ×${bonusMultiplier}`;
- await showFinalWin(bonusRoundWin);
+ await showFinalWin(bonusRoundWin,'BOONUS LÕPPENUD · VÕITSID',3200);
  bonusActive=false;bonusMultiplier=0;bonusRoundWin=0;updateBonusStatus();
 }
 $('tumbleTotal').hidden=false;$('tumbleTotal').textContent='VARINGU VÕIT €0.00';busy=false;$('spin').disabled=false;if(auto)autoTimer=setTimeout(spin,1000)}
@@ -584,6 +584,44 @@ body.turbo .reel-shell,body.turbo #board{width:100%;max-width:100%;transform:non
 }
 @keyframes scatterCellGlow{from{box-shadow:0 0 0 2px #ffb83f55,0 0 9px 2px #ffb83f88,inset 0 0 9px #ffdd8755}to{box-shadow:0 0 0 3px #ffe08a99,0 0 22px 8px #ffb83fee,inset 0 0 20px #ffdd87aa}}
 @keyframes scatterSymbolPulse{from{transform:scale(1);filter:drop-shadow(0 0 4px #fff4bd) drop-shadow(0 0 10px #ffc247)}to{transform:scale(1.07);filter:drop-shadow(0 0 9px #fff4bd) drop-shadow(0 0 20px #ff9f26) drop-shadow(0 0 28px #ff7b20)}}
+</style><style>
+/* AUTO nupp Wastelandi messingitoonis */
+.reel-auto .auto{
+ border:1px solid #b58a48!important;
+ background:linear-gradient(145deg,#5b421f,#24190d)!important;
+ color:#f0d39a!important;
+ box-shadow:0 3px 10px #0009,inset 0 1px #fff2!important;
+}
+.reel-auto .auto:active{background:linear-gradient(145deg,#79592b,#34210e)!important}
+/* SCATTER: mõõdukas kuldne kuma, mitte ülevalgustatud */
+#board .cell.scatter{
+ border:1px solid #d5a84e!important;
+ background:radial-gradient(circle,rgba(225,174,75,.16),rgba(70,42,16,.18) 62%,rgba(12,10,7,.94))!important;
+ box-shadow:0 0 0 1px rgba(205,153,59,.25),0 0 8px 2px rgba(220,165,65,.42),inset 0 0 8px rgba(230,185,100,.2)!important;
+ animation:scatterCellSoft 1.8s ease-in-out infinite alternate!important;
+}
+#board .cell.scatter img{
+ filter:drop-shadow(0 0 3px #f4d99a) drop-shadow(0 0 7px #dca642)!important;
+ animation:scatterSymbolSoft 1.8s ease-in-out infinite alternate!important;
+}
+#board .cell.scatter:before{
+ border-color:rgba(222,181,103,.55)!important;
+ box-shadow:inset 0 0 6px #dca64244,0 0 5px #dca64255!important;
+}
+@keyframes scatterCellSoft{from{box-shadow:0 0 0 1px #c9953c33,0 0 5px 1px #c9953c55,inset 0 0 5px #dca64222}to{box-shadow:0 0 0 2px #e0b45d66,0 0 11px 3px #c9953c88,inset 0 0 10px #dca64244}}
+@keyframes scatterSymbolSoft{from{transform:scale(1);filter:drop-shadow(0 0 2px #f4d99a) drop-shadow(0 0 5px #dca642)}to{transform:scale(1.035);filter:drop-shadow(0 0 5px #f4d99a) drop-shadow(0 0 10px #dca642)}}
+/* Boonusvooru lõpus suur üle-ekraaniline kokkuvõte */
+.center-win-result.bonus-end{
+ position:fixed!important;left:50%!important;top:50%!important;
+ z-index:1500!important;width:min(90vw,620px)!important;
+ padding:clamp(24px,6vw,42px)!important;
+ border:3px solid #e4b85e!important;border-radius:22px!important;
+ background:radial-gradient(ellipse at 50% 0%,rgba(184,126,42,.42),transparent 65%),linear-gradient(145deg,rgba(39,27,15,.98),rgba(5,9,12,.98))!important;
+ box-shadow:0 0 0 5px #080b0cdd,0 0 70px #e5ae4d99,inset 0 0 28px #d49b4b33!important;
+ white-space:normal!important;
+}
+.center-win-result.bonus-end small{font-size:clamp(13px,3vw,20px)!important;letter-spacing:2px!important;color:#ffe0a0!important}
+.center-win-result.bonus-end strong{font-size:clamp(42px,12vw,76px)!important;text-shadow:0 3px 0 #4b2c10,0 0 30px #f2bd5eaa!important}
 </style></body></html>
 
 
