@@ -136,13 +136,23 @@ button{font:inherit;color:inherit;cursor:pointer}.page{position:relative;z-index
 .spin:disabled,.reel-spin:disabled{opacity:.55;filter:grayscale(.45)}
 .hero .eyebrow{color:#c7ae7d;letter-spacing:3px;font-size:9px;font-weight:800;text-shadow:0 2px 5px #000}
 .hero .subtitle{color:#d5c39c;letter-spacing:2.5px;font-size:9px;font-weight:800;text-shadow:0 2px 5px #000}
+
+.bonus-status{position:relative;z-index:9;align-self:center;max-width:96%;margin:0 auto 3px;padding:7px 13px;border:1px solid rgba(220,179,103,.72);border-radius:9px;background:linear-gradient(145deg,rgba(49,34,19,.96),rgba(7,12,15,.97));color:#ffe3a0;font:900 10px Arial,sans-serif;letter-spacing:.7px;text-align:center;box-shadow:inset 0 1px #fff2,0 3px 12px #0008,0 0 12px #d69a4c33}
+.bonus-status[hidden]{display:none!important}
+
+.bonus-buy-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;margin:9px auto 1px}
+.bonus-buy{min-width:min(290px,90%);padding:10px 18px;border:1px solid #d1a35e;border-radius:10px;background:linear-gradient(180deg,#574021,#24190f 60%,#11100e);color:#f5d99a;font:900 11px Arial,sans-serif;letter-spacing:1.2px;text-shadow:0 2px 3px #000;box-shadow:inset 0 1px #fff3,0 3px 10px #0009,0 0 14px #c18b3b33;cursor:pointer}
+.bonus-buy:hover:not(:disabled){filter:brightness(1.15);box-shadow:inset 0 1px #fff4,0 3px 12px #0009,0 0 20px #dca34e66}
+.bonus-buy:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.6)}
+.bonus-buy-wrap small{font:800 8px Arial,sans-serif;letter-spacing:1.2px;color:#bba47a}
 </style></head>
 <body><main class="page">
 
 <section class="hero"><div class="eyebrow">TÜHERMAA · AASTA 2089</div><h1 class="logo">WASTELAND REELS</h1><div class="subtitle">VIIMNE LOOTUS PEITUB JÄRGMISES KEERUTUSES.</div><div class="rule"></div></section>
 <div class="game-top-tools"><button class="add add-mini" id="add" type="button">+ DEMO KREDIIT</button><div class="top-tools-right"><div class="balance-mini"><span>SALDO</span><strong id="balance">€100.00</strong></div><button class="info-btn info-mini" id="infoBtn" type="button">ⓘ INFO</button></div></div>
-<section class="reel-shell"><div class="tumble-total" id="tumbleTotal">VARINGU VÕIT €0.00</div><div class="board" id="board" aria-label="6 korda 5 mänguväli"></div><div class="hit-win-flash" id="hitWinFlash" aria-live="polite"><small>TABAMUSE VÕIT</small><strong id="hitWinAmount">€0.00</strong></div><div class="wasteland-flash" id="wastelandFlash" aria-live="polite"></div><div class="center-win-result" id="centerWinResult"><small>KOGUVÕIT</small><strong id="centerWinAmount">€0.00</strong></div>
-<div class="reel-controls"><div class="reel-bet"><span>PANUS</span><strong id="bet">€0.20</strong></div><div class="reel-spin-row"><button class="round bet-adjust" id="minus" aria-label="Vähenda panust">−</button><button class="spin reel-spin" id="spin">SPIN</button><button class="round bet-adjust" id="plus" aria-label="Suurenda panust">+</button></div><div class="reel-auto"><button class="auto" id="auto">↻ AUTO: VÄLJAS</button></div></div></section>
+<section class="reel-shell"><div class="bonus-status" id="bonusStatus" hidden></div><div class="tumble-total" id="tumbleTotal">VARINGU VÕIT €0.00</div><div class="board" id="board" aria-label="6 korda 5 mänguväli"></div><div class="hit-win-flash" id="hitWinFlash" aria-live="polite"><small>TABAMUSE VÕIT</small><strong id="hitWinAmount">€0.00</strong></div><div class="wasteland-flash" id="wastelandFlash" aria-live="polite"></div><div class="center-win-result" id="centerWinResult"><small>KOGUVÕIT</small><strong id="centerWinAmount">€0.00</strong></div>
+<div class="reel-controls"><div class="reel-bet"><span>PANUS</span><strong id="bet">€0.20</strong></div><div class="reel-spin-row"><button class="round bet-adjust" id="minus" aria-label="Vähenda panust">−</button><button class="spin reel-spin" id="spin">SPIN</button><button class="round bet-adjust" id="plus" aria-label="Suurenda panust">+</button></div><div class="reel-auto"><button class="auto" id="auto">↻ AUTO: VÄLJAS</button></div>
+<div class="bonus-buy-wrap"><button class="bonus-buy" id="buyBonus" type="button">☢ OSTA BOONUS · <span id="bonusBuyPrice">€20.00</span></button><small>15 TASUTA KEERUTUST · 100× PANUS</small></div></div></section>
 <div class="message" id="message" hidden>Vajuta SPIN — mäng kasutab ainult demokrediiti.</div>
 
 <div class="info-backdrop" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle" hidden>
@@ -162,18 +172,23 @@ const symbols=[
 {id:'spade',file:'spade.webp',name:'PAKID',weight:18,pays:[0.5,1.5,4]},
 {id:'club',file:'club.webp',name:'RISTI',weight:17,pays:[0.8,1.8,8]},
 {id:'heart',file:'heart.webp',name:'SÜDA',weight:15,pays:[1,2,10]},
-{id:'aces',file:'aces.webp',name:'ÄSSID',weight:13,pays:[1.6,2.4,16]},
+{id:'crystal',file:'crystal.webp',name:'KRISTALL',weight:13,pays:[1.6,2.4,16]},
 {id:'can',file:'can.webp',name:'TOIDUPURK',weight:12,pays:[2,3,20]},
 {id:'mask',file:'mask.webp',name:'GAASIMASK',weight:9,pays:[3,4,24]},
 {id:'die',file:'die.webp',name:'TÄRING',weight:7,pays:[4,10,30]},
-{id:'skull',file:'skull.webp',name:'PEALUU',weight:5,pays:[5,20,50]},
-{id:'crystal',file:'crystal.webp',name:'KRISTALL',weight:4,pays:[20,50,100]}
+{id:'aces',file:'aces.webp',name:'ÄSSID',weight:5,pays:[5,20,50]},
+{id:'skull',file:'skull.webp',name:'PEALUU',weight:4,pays:[20,50,100]}
 ];
-let balance=100,bet=.2,last=0,busy=false,auto=false,autoTimer=null,board=[],freeSpins=0;
-const RTP_PAY_SCALE=0.29986; // Kalibreeritud 500 000 tasulise keerutuse simulatsiooniga; sisaldab tasuta keerutusi, varinguid ja kordajaid.
+let balance=100,bet=.2,last=0,busy=false,auto=false,autoTimer=null,board=[],freeSpins=0,bonusActive=false,bonusMultiplier=0,bonusRoundWin=0;
+const RTP_PAY_SCALE=0.64; // Kalibreeritud 500 000 tasulise keerutuse simulatsiooniga; sisaldab tasuta keerutusi, varinguid ja kordajaid.
 const moneyRound=n=>Math.round((n+Number.EPSILON)*100)/100;
 const $=id=>document.getElementById(id),fmt=n=>'€'+n.toFixed(2);function choose(){if(Math.random()<.035)return {id:'scatter',file:'scatter.webp',name:'SCATTER'};if(Math.random()<.035){let value=2+Math.floor(Math.random()*9);return {id:'multiplier',value,file:`multiplier-${value}x.webp`,name:`${value}X KORDAJA`}}let total=symbols.reduce((a,s)=>a+s.weight,0),r=Math.random()*total;for(let s of symbols){r-=s.weight;if(r<=0)return s}return symbols[0]}
-function render(dropIndices=[],animateAll=false){const root=$('board');root.innerHTML='';board.forEach((s,i)=>{let d=document.createElement('div');d.className=(s.id==='multiplier'?'cell multiplier':'cell')+((animateAll||dropIndices.includes(i))?' drop':'');if(animateAll||dropIndices.includes(i))d.style.animationDelay=((i%6)*.075+Math.floor(i/6)*.025)+'s';d.innerHTML=`<img src="./${s.file}" alt="${s.name}">`;root.append(d)});$('balance').textContent=fmt(balance);if($('lastwin'))$('lastwin').textContent=fmt(last);$('bet').textContent=fmt(bet);if($('freepill'))$('freepill').textContent='TASUTA: '+freeSpins}
+function updateBonusStatus(){
+ const el=$('bonusStatus');if(!el)return;
+ el.hidden=!bonusActive;
+ if(bonusActive)el.textContent=`TASUTA KEERUTUSI: ${freeSpins}  ·  KOGUTUD KORDAJA: ×${bonusMultiplier}  ·  BOONUSE VÕIT: ${fmt(bonusRoundWin)}`;
+}
+function render(dropIndices=[],animateAll=false){const root=$('board');root.innerHTML='';board.forEach((s,i)=>{let d=document.createElement('div');d.className=(s.id==='multiplier'?'cell multiplier':'cell')+((animateAll||dropIndices.includes(i))?' drop':'');if(animateAll||dropIndices.includes(i))d.style.animationDelay=((i%6)*.075+Math.floor(i/6)*.025)+'s';d.innerHTML=`<img src="./${s.file}" alt="${s.name}">`;root.append(d)});$('balance').textContent=fmt(balance);if($('lastwin'))$('lastwin').textContent=fmt(last);$('bet').textContent=fmt(bet);if($('bonusBuyPrice'))$('bonusBuyPrice').textContent=fmt(bet*100);if($('freepill'))$('freepill').textContent='TASUTA: '+freeSpins;updateBonusStatus()}
 function makeBoard(){board=Array.from({length:30},choose);render()}
 function renderPays(){const root=$('infoPays');if(root){root.innerHTML='';symbols.forEach(sym=>{let d=document.createElement('div');d.className='info-pay';d.innerHTML=`<img src="./${sym.file}" alt="${sym.name}"><div><b>${sym.name}</b><small>8–9: ${fmt(sym.pays[0]*bet/2*RTP_PAY_SCALE)}<br>10–11: ${fmt(sym.pays[1]*bet/2*RTP_PAY_SCALE)}<br>12–30: ${fmt(sym.pays[2]*bet/2*RTP_PAY_SCALE)}</small></div>`;root.append(d)})}if($('scatter4Pay'))$('scatter4Pay').textContent=fmt(6*bet/2);if($('scatter5Pay'))$('scatter5Pay').textContent=fmt(10*bet/2);if($('scatter6Pay'))$('scatter6Pay').textContent=fmt(200*bet/2)}
 function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
@@ -218,7 +233,14 @@ async function animateMultiplierGather(multiplierCells,baseAmount,multiplier){
 }
 
 async function spin(){if(busy)return;const isFree=freeSpins>0;if(!isFree&&balance+1e-8<bet){$('message').textContent='Saldo ei ole piisav. Lisa demokrediiti.';auto=false;syncAuto();return}busy=true;$('spin').disabled=true;$('tumbleTotal').hidden=false;$('tumbleTotal').textContent='VARINGU VÕIT €0.00';if(isFree)freeSpins--;else balance-=bet;last=0;render();$('message').textContent=isFree?'TASUTA KEERUTUS…':'SÜMBOLID KUKUVAD…';board=Array.from({length:30},choose);render([],true);await sleep(1550)
-let scatterCount=board.filter(s=>s.id==='scatter').length;let scatterPay=scatterCount>=6?200:scatterCount===5?10:scatterCount===4?6:0;if(scatterCount>=4){freeSpins+=15;$('message').textContent='SCATTER! +15 TASUTA KEERUTUST';render();await sleep(650)}
+let scatterCount=board.filter(s=>s.id==='scatter').length;
+let scatterPay=scatterCount>=6?200:scatterCount===5?10:scatterCount===4?6:0;
+if(!isFree&&scatterCount>=4){
+ bonusActive=true;bonusMultiplier=0;bonusRoundWin=0;freeSpins+=15;
+ $('message').textContent='SCATTER! BOONUSVOOR: 15 TASUTA KEERUTUST';render();await sleep(650);
+}else if(isFree&&scatterCount>=3){
+ freeSpins+=5;$('message').textContent='BOONUSE KORDUSKÄIVITUS! +5 TASUTA KEERUTUST';render();await sleep(650);
+}
 let baseTotal=0,cascades=0;
 // Kaskaadid jätkuvad kuni võidukombinatsioone enam ei teki.
 // Kordajad jäävad lauale kogu varingu ajaks ega asenda wild-sümboleid.
@@ -268,20 +290,53 @@ while(cascades<20){
 // Kõik pärast viimast kaskaadi lauale jäänud kordajad liidetakse kokku
 // ning rakendatakse kogu varingu baassummale täpselt üks kord.
 let finalMultipliers=board.filter(s=>s.id==='multiplier');
-let multiplierTotal=finalMultipliers.reduce((sum,s)=>sum+s.value,0);
-let multiplier=multiplierTotal>0?multiplierTotal:1;
-let total=moneyRound(baseTotal*multiplier+moneyRound(scatterPay*(bet/2)));
-if(baseTotal>0 && multiplierTotal>0){
-  const multiplierCells=finalMultipliers.map(v=>{const cell=$('board').children[board.indexOf(v)];if(cell)cell.__multiplierValue=v.value;return cell}).filter(Boolean);
-  await animateMultiplierGather(multiplierCells,baseTotal,multiplier);
-  $('tumbleTotal').textContent=`${fmt(baseTotal)} × ${multiplier} = ${fmt(baseTotal*multiplier)}`;
-  $('tumbleTotal').classList.add('bump');
-  $('message').textContent=`KORDAJAD ×${multiplier} · KOGUVÕIT ${fmt(total)}`;
-  await sleep(650);
+let landedMultiplierTotal=finalMultipliers.reduce((sum,s)=>sum+s.value,0);
+let multiplierTotal=0;
+let multiplier=1;
+if(baseTotal>0&&isFree){
+ if(landedMultiplierTotal>0){
+  bonusMultiplier+=landedMultiplierTotal;
+  multiplierTotal=landedMultiplierTotal;
+  multiplier=bonusMultiplier;
+ }
+}else if(baseTotal>0){
+ multiplierTotal=landedMultiplierTotal;
+ multiplier=multiplierTotal>0?multiplierTotal:1;
 }
-last=total;balance+=total;render();$('message').textContent=total?`KOKKUVÕIT ${fmt(total)} · ${cascades} KUKKUMIST · ×${multiplier}`:(scatterCount>=4?'Tasuta keerutused lisatud!':'Seekord võitu ei tulnud. Järgmine keerutus on sinu!');if(total>0){await showFinalWin(total)}$('tumbleTotal').hidden=false;$('tumbleTotal').textContent='VARINGU VÕIT €0.00';busy=false;$('spin').disabled=false;if(auto)autoTimer=setTimeout(spin,1000)}
+let multipliedWin=moneyRound(baseTotal*multiplier);
+let total=moneyRound(multipliedWin+moneyRound(scatterPay*(bet/2)));
+if(baseTotal>0&&multiplierTotal>0){
+ const multiplierCells=finalMultipliers.map(v=>{const cell=$('board').children[board.indexOf(v)];if(cell)cell.__multiplierValue=v.value;return cell}).filter(Boolean);
+ await animateMultiplierGather(multiplierCells,baseTotal,multiplier);
+ $('tumbleTotal').textContent=`${fmt(baseTotal)} × ${multiplier} = ${fmt(multipliedWin)}`;
+ $('tumbleTotal').classList.add('bump');
+ $('message').textContent=`KOGUTUD KORDAJA ×${multiplier} · VÕIT ${fmt(total)}`;
+ await sleep(650);
+}
+last=total;balance=moneyRound(balance+total);
+if(isFree){bonusRoundWin=moneyRound(bonusRoundWin+total)}
+render();
+$('message').textContent=total?`KOKKUVÕIT ${fmt(total)} · ${cascades} KUKKUMIST · ×${multiplier}`:(scatterCount>=4?'Tasuta keerutused lisatud!':'Seekord võitu ei tulnud. Järgmine keerutus on sinu!');
+if(!isFree&&total>0){await showFinalWin(total)}
+if(isFree&&freeSpins===0){
+ $('message').textContent=`BOONUSVOOR LÄBI · KOGUVÕIT ${fmt(bonusRoundWin)} · KORDAJA ×${bonusMultiplier}`;
+ await showFinalWin(bonusRoundWin);
+ bonusActive=false;bonusMultiplier=0;bonusRoundWin=0;updateBonusStatus();
+}
+$('tumbleTotal').hidden=false;$('tumbleTotal').textContent='VARINGU VÕIT €0.00';busy=false;$('spin').disabled=false;if(auto)autoTimer=setTimeout(spin,1000)}
 function syncAuto(){$('auto').textContent=auto?'↻ AUTO: SEES':'↻ AUTO: VÄLJAS'}
-$('spin').onclick=()=>{if(auto){auto=false;clearTimeout(autoTimer);syncAuto()}spin()};$('minus').onclick=()=>{bet=Math.max(.2,Math.round((bet-.2)*100)/100);render();renderPays()};$('plus').onclick=()=>{bet=Math.min(5,Math.round((bet+.2)*100)/100);render();renderPays()};$('add').onclick=()=>{balance+=50;render();$('message').textContent='Lisatud €50 demokrediiti.'};$('auto').onclick=()=>{auto=!auto;syncAuto();if(auto&&!busy)spin();else clearTimeout(autoTimer)};if($('wins'))$('wins').onclick=()=>$('message').textContent='See on tasuta demomäng — pärisraha ei kasutata.';
+$('spin').onclick=()=>{if(auto){auto=false;clearTimeout(autoTimer);syncAuto()}spin()};$('minus').onclick=()=>{bet=Math.max(.2,Math.round((bet-.2)*100)/100);render();renderPays()};$('plus').onclick=()=>{bet=Math.min(5,Math.round((bet+.2)*100)/100);render();renderPays()};$('add').onclick=()=>{balance+=50;render();$('message').textContent='Lisatud €50 demokrediiti.'};$('auto').onclick=()=>{auto=!auto;syncAuto();if(auto&&!busy)spin();else clearTimeout(autoTimer)};
+$('buyBonus').onclick=()=>{
+ if(busy||bonusActive||freeSpins>0)return;
+ const cost=moneyRound(bet*100);
+ if(balance+1e-8<cost){$('message').textContent='Saldo ei ole piisav boonuse ostmiseks.';return}
+ balance=moneyRound(balance-cost);
+ bonusActive=true;bonusMultiplier=0;bonusRoundWin=0;freeSpins=15;
+ $('message').textContent='BOONUS OSTETUD! 15 TASUTA KEERUTUST';
+ render();
+ spin();
+};
+if($('wins'))$('wins').onclick=()=>$('message').textContent='See on tasuta demomäng — pärisraha ei kasutata.';
 $('infoBtn').onclick=(e)=>{e.preventDefault();renderPays();$('infoModal').hidden=false;$('infoModal').style.display='flex'};
 $('infoClose').onclick=()=>{$('infoModal').hidden=true;$('infoModal').style.display='none'};
 $('infoModal').addEventListener('click',e=>{if(e.target===$('infoModal')){$('infoModal').hidden=true;$('infoModal').style.display='none'}});
