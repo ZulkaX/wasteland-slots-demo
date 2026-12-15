@@ -454,43 +454,14 @@ function updateBonusStatus(){
 }
 function updateWinTotalPosition(){
  const totals=$('winTotals');
- const shell=totals?.parentElement;
- const boardEl=$('board');
- if(!totals||!shell||!boardEl)return;
- const normalProps=['position','top','left','right','bottom','transform','display','align-items','justify-content','width','max-width','margin','padding','grid-template-columns','z-index'];
- if(document.body.classList.contains('bonus-mode')){
-  normalProps.forEach(prop=>totals.style.removeProperty(prop));
-  const win=$('tumbleTotal');
-  if(win) ['position','top','left','right','bottom','transform','align-self','width','min-width','max-width','margin','white-space'].forEach(prop=>win.style.removeProperty(prop));
-  totals.style.removeProperty('--win-center-y');
-  return;
- }
- const shellRect=shell.getBoundingClientRect();
- const boardRect=boardEl.getBoundingClientRect();
- const centerY=boardRect.top-shellRect.top+10-shell.clientTop; // tõsta kast veidi kõrgemale, mängulaua ülaserva lähedale
- const set=(el,prop,value)=>el.style.setProperty(prop,value,'important');
- set(totals,'position','absolute');
- set(totals,'top',centerY+'px');
- set(totals,'left','50%');
- set(totals,'right','auto');
- set(totals,'bottom','auto');
- set(totals,'transform','translate(-50%,-50%)');
- set(totals,'display','flex');
- set(totals,'align-items','center');
- set(totals,'justify-content','center');
- set(totals,'width','100%');
- set(totals,'max-width','100%');
- set(totals,'margin','0');
- set(totals,'padding','0');
- set(totals,'grid-template-columns','none');
- set(totals,'z-index','24');
+ if(!totals)return;
+ // Win-total stays in the normal layout flow above the board in both modes.
+ // CSS switches between the single centered normal row and the two-column bonus row.
+ const totalProps=['position','top','left','right','bottom','transform','display','align-items','justify-content','width','max-width','margin','padding','grid-template-columns','z-index','--win-center-y'];
+ totalProps.forEach(prop=>totals.style.removeProperty(prop));
  const win=$('tumbleTotal');
  if(win){
-  set(win,'position','relative');
-  set(win,'top','auto');set(win,'left','auto');set(win,'right','auto');set(win,'bottom','auto');
-  set(win,'transform','none');set(win,'align-self','center');
-  set(win,'width','auto');set(win,'min-width','min(270px,75%)');set(win,'max-width','92%');
-  set(win,'margin','0');set(win,'white-space','normal');
+  ['position','top','left','right','bottom','transform','align-self','width','min-width','max-width','margin','white-space'].forEach(prop=>win.style.removeProperty(prop));
  }
 }
 window.addEventListener('resize',()=>requestAnimationFrame(updateWinTotalPosition),{passive:true});
@@ -1008,21 +979,22 @@ body.turbo .reel-shell,body.turbo #board{width:100%;max-width:100%;transform:non
 .player-name-mini strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f1d58f;font:800 11px Arial,sans-serif}
 @media(max-width:560px){.player-name-mini{max-width:92px;padding:3px 6px}.player-name-mini strong{font-size:9px}.player-name-mini span{font-size:6px}}
 <style id="normal-win-center-and-topbar-alignment">
-/* Tavarežiimis asub varingu võidukast mängulaua keskel; boonuses jääb ülemisse võidurea paigutusse. */
+/* Tavarežiimis on võidukast eraldi real mängulaua kohal, horisontaalselt keskel. */
 body:not(.bonus-mode) #winTotals{
- position:absolute!important;
- z-index:24!important;
- top:var(--win-center-y,50%)!important;
- left:50%!important;
+ position:relative!important;
+ z-index:7!important;
+ top:auto!important;
+ left:auto!important;
  right:auto!important;
- transform:translate(-50%,-50%)!important;
+ bottom:auto!important;
+ transform:none!important;
  display:flex!important;
  align-items:center!important;
  justify-content:center!important;
  width:100%!important;
  max-width:100%!important;
- margin:0!important;
- padding:0!important;
+ margin:3px auto 9px!important;
+ padding:0 2px!important;
  grid-template-columns:none!important;
  pointer-events:none!important;
 }
@@ -1034,13 +1006,16 @@ body:not(.bonus-mode) #winTotals .tumble-total{
  left:auto!important;
  transform:none!important;
  align-self:center!important;
- width:auto!important;
- min-width:min(270px,75%)!important;
+ width:min(350px,55%)!important;
+ min-width:0!important;
  max-width:92%!important;
  margin:0!important;
  white-space:normal!important;
 }
 body:not(.bonus-mode) #winTotals .bonus-running-total{display:none!important}
+@media(max-width:560px){
+ body:not(.bonus-mode) #winTotals .tumble-total{width:min(270px,75%)!important}
+}
 
 /* Joonda demo-krediidi nupp saldo ja parempoolsete juhtnuppudega samale teljele. */
 .game-top-tools{align-items:center!important}
