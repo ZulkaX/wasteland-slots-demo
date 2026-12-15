@@ -191,7 +191,7 @@ body.bonus-mode .reel-spin{box-shadow:0 0 12px #d99439aa,inset 0 0 12px #ffdc8a2
 .bonus-intro-title{color:#ffe29a;text-shadow:0 0 10px #fff0b0,0 0 24px #e6a43b,0 0 48px #bd641b,0 5px 12px #000}
 </style><style>
 /* Boonuse ajal näita varingu ja kogu boonuse võitu kõrvuti */
-.win-totals{position:absolute;z-index:7;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;justify-content:center;gap:8px;width:max-content;max-width:96%;pointer-events:none}
+.win-totals{position:relative;z-index:7;top:auto;left:auto;transform:none;display:flex;align-items:stretch;justify-content:center;gap:8px;width:max-content;max-width:96%;margin:3px auto 9px;pointer-events:none}
 .win-totals .tumble-total{position:relative;top:auto;left:auto;transform:none;white-space:nowrap;min-width:170px;text-align:center}
 .bonus-running-total{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:190px;padding:5px 13px;border:1px solid #d5a657;border-radius:20px;background:linear-gradient(145deg,rgba(49,34,19,.97),rgba(7,12,15,.98));color:#ffe3a0;box-shadow:0 3px 15px #000b,0 0 15px #d69a4c55}
 .bonus-running-total[hidden]{display:none!important}
@@ -211,6 +211,13 @@ body.bonus-mode .reel-spin{box-shadow:0 0 12px #d99439aa,inset 0 0 12px #ffdc8a2
   88%{opacity:1;transform:translateY(-2px) scale(1);filter:none}
   100%{opacity:1;transform:translateY(0) scale(1);filter:none}
 }
+</style><style>
+/* Stable reel appearance: identical tile backing and symbol shadow before, during and after cascades */
+.cell{background:linear-gradient(145deg,rgba(18,23,27,.34),rgba(4,7,10,.48))!important;box-shadow:inset 0 0 0 1px rgba(195,166,112,.055)!important}
+.cell:after{background:transparent!important}
+.cell img{filter:drop-shadow(0 4px 5px rgba(0,0,0,.48))!important}
+.cell.multiplier img{filter:drop-shadow(0 3px 5px rgba(0,0,0,.52)) drop-shadow(0 0 5px #ff9b32)!important}
+.cell.drop img{filter:drop-shadow(0 4px 5px rgba(0,0,0,.48))!important}
 </style></head>
 <body><div class="bonus-intro" id="bonusIntro" aria-live="polite"><div class="bonus-intro-title">WASTELAND SPINS</div><div class="bonus-intro-sub">ELLUJÄÄMINE ALGAB</div></div><main class="page">
 
