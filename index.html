@@ -115,6 +115,10 @@ button{font:inherit;color:inherit;cursor:pointer}.page{position:relative;z-index
 .hit-win-flash small{font:800 9px Arial,sans-serif;letter-spacing:2px;color:#cbb487}
 .hit-win-flash strong{display:block;margin-top:4px;font:900 clamp(30px,7vw,44px) Georgia,serif;text-shadow:0 3px 0 #503014,0 0 18px #f4c76d}
 @keyframes hitWinCenter{0%{opacity:0;transform:translate(-50%,-50%) scale(.65)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}68%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
+
+.multiplier-flyer{position:fixed;z-index:1200;left:0;top:0;width:74px;height:48px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 0 12px #ffad43);transition:transform .64s cubic-bezier(.18,.78,.22,1),opacity .64s ease}
+.tumble-total.bump{animation:tumbleImpact .42s ease-out}
+@keyframes tumbleImpact{0%{filter:brightness(1);transform:scale(1)}35%{filter:brightness(1.75);transform:scale(1.09);box-shadow:0 0 26px #ffc45a}100%{filter:brightness(1);transform:scale(1)}}
 </style></head>
 <body><main class="page">
 
@@ -159,7 +163,41 @@ function showMultiplier(value){const el=$('wastelandFlash');if(!el)return;el.tex
 function showTumbleTotal(value){const el=$('tumbleTotal');el.textContent='VARINGU VÕIT '+fmt(value);el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
 function showCellWinLabels(wins){const amount=wins.reduce((sum,w)=>sum+w.s.pays[(w.ids.length>=12)?2:(w.ids.length>=10)?1:0]*(bet/2),0);const el=$('hitWinFlash');$('hitWinAmount').textContent=fmt(amount);el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(window.__hitWinTimer);window.__hitWinTimer=setTimeout(()=>el.classList.remove('show'),1050)}
 async function showFinalWin(value){const el=$('centerWinResult');$('centerWinAmount').textContent=fmt(value);el.classList.remove('show');void el.offsetWidth;el.classList.add('show');await sleep(1900);el.classList.remove('show');await sleep(380)} 
-async function animateMultiplierGather(multiplierCells,baseAmount,multiplier){const targetEl=$('tumbleTotal');const tr=targetEl.getBoundingClientRect();const tx=tr.left+tr.width/2,ty=tr.top+tr.height/2;for(const cell of multiplierCells){const img=cell.querySelector('img');if(!img)continue;const r=img.getBoundingClientRect();const flyer=document.createElement('img');flyer.src=img.src;flyer.className='multiplier-flyer';flyer.style.width=Math.max(52,r.width*.85)+'px';flyer.style.height=Math.max(34,r.height*.85)+'px';flyer.style.transform=`translate(${r.left}px,${r.top}px)`;document.body.append(flyer);await new Promise(resolve=>requestAnimationFrame(resolve));flyer.style.transform=`translate(${tx-35}px,${ty-23}px) scale(.38)`;flyer.style.opacity='.15';await sleep(180);flyer.remove()}targetEl.textContent='VARINGU VÕIT '+fmt(baseAmount)+'  ×'+multiplier;targetEl.classList.remove('bump');void targetEl.offsetWidth;targetEl.classList.add('bump')}
+async function animateMultiplierGather(multiplierCells,baseAmount,multiplier){
+ const targetEl=$('tumbleTotal');
+ const tr=targetEl.getBoundingClientRect();
+ const tx=tr.left+tr.width/2,ty=tr.top+tr.height/2;
+ let collected=0;
+ targetEl.textContent='VARINGU VÕIT '+fmt(baseAmount)+'  · KORDAJAD 0';
+ targetEl.classList.remove('bump');
+ for(const cell of multiplierCells){
+  const img=cell.querySelector('img');
+  if(!img)continue;
+  const r=img.getBoundingClientRect();
+  const flyer=document.createElement('img');
+  flyer.src=img.src;
+  flyer.className='multiplier-flyer';
+  flyer.style.width=Math.max(58,r.width*.9)+'px';
+  flyer.style.height=Math.max(40,r.height*.9)+'px';
+  flyer.style.left='0px';
+  flyer.style.top='0px';
+  flyer.style.transform=`translate3d(${r.left+r.width/2-35}px,${r.top+r.height/2-23}px,0) scale(1)`;
+  document.body.append(flyer);
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  flyer.classList.add('fly');
+  flyer.style.transform=`translate3d(${tx-35}px,${ty-23}px,0) scale(.34)`;
+  flyer.style.opacity='.12';
+  await sleep(640);
+  flyer.remove();
+  collected+=cell.__multiplierValue||1;
+  targetEl.textContent='VARINGU VÕIT '+fmt(baseAmount)+'  · KORDAJAD ×'+collected;
+  targetEl.classList.remove('bump');void targetEl.offsetWidth;targetEl.classList.add('bump');
+  await sleep(230);
+ }
+ targetEl.textContent='VARINGU VÕIT '+fmt(baseAmount)+' × '+multiplier+' = '+fmt(baseAmount*multiplier);
+ targetEl.classList.remove('bump');void targetEl.offsetWidth;targetEl.classList.add('bump');
+ await sleep(850);
+}
 
 async function spin(){if(busy)return;const isFree=freeSpins>0;if(!isFree&&balance+1e-8<bet){$('message').textContent='Saldo ei ole piisav. Lisa demokrediiti.';auto=false;syncAuto();return}busy=true;$('spin').disabled=true;$('tumbleTotal').hidden=false;$('tumbleTotal').textContent='VARINGU VÕIT €0.00';if(isFree)freeSpins--;else balance-=bet;last=0;render();$('message').textContent=isFree?'TASUTA KEERUTUS…':'SÜMBOLID KUKUVAD…';board=Array.from({length:30},choose);render([],true);await sleep(1550)
 let scatterCount=board.filter(s=>s.id==='scatter').length;let scatterPay=scatterCount>=6?200:scatterCount===5?10:scatterCount===4?6:0;if(scatterCount>=4){freeSpins+=15;$('message').textContent='SCATTER! +15 TASUTA KEERUTUST';render();await sleep(650)}
@@ -216,7 +254,7 @@ let multiplierTotal=finalMultipliers.reduce((sum,s)=>sum+s.value,0);
 let multiplier=multiplierTotal>0?multiplierTotal:1;
 let total=baseTotal*multiplier+(scatterPay*(bet/2));
 if(baseTotal>0 && multiplierTotal>0){
-  const multiplierCells=finalMultipliers.map(v=>$('board').children[board.indexOf(v)]).filter(Boolean);
+  const multiplierCells=finalMultipliers.map(v=>{const cell=$('board').children[board.indexOf(v)];if(cell)cell.__multiplierValue=v.value;return cell}).filter(Boolean);
   await animateMultiplierGather(multiplierCells,baseTotal,multiplier);
   $('tumbleTotal').textContent=`${fmt(baseTotal)} × ${multiplier} = ${fmt(baseTotal*multiplier)}`;
   $('tumbleTotal').classList.add('bump');
