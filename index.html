@@ -396,33 +396,33 @@ function render(dropIndices=[],animateAll=false){const root=$('board');root.inne
 async function animateDropSequence(indices){
  const root=$('board');
  const ordered=[...new Set(indices)].filter(i=>Number.isInteger(i)&&i>=0&&i<30).sort((a,b)=>a-b);
- const duration=turbo?150:360;
- const stagger=turbo?22:65;
- // Hide every moving symbol before the browser paints the new board.
- // This includes Scatter, so its glow cannot reveal it before its turn.
  const targets=ordered.map(index=>({index,cell:root.children[index]})).filter(x=>x.cell);
+ // Kõik liikuvad sümbolid, sh Scatter, peidetakse enne esimese rea algust.
  targets.forEach(({cell})=>cell.classList.add('drop-pending'));
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
- // Finish one row before starting the next; within each row, move left to right.
+ // Rida-realt; ühe rea sümbolid liiguvad paralleelselt väikese vasakult-paremale viitega.
+ const duration=turbo?210:430;
+ const columnDelay=turbo?10:24;
  for(let row=0;row<5;row++){
   const rowTargets=targets.filter(x=>Math.floor(x.index/6)===row);
   const animations=[];
-  for(let col=0;col<6;col++){
-   const target=rowTargets.find(x=>x.index%6===col);
-   if(!target)continue;
-   const {cell}=target;
+  for(const {index,cell} of rowTargets){
+   const col=index%6;
    const animation=cell.animate([
-    {opacity:0,transform:'translateY(-125%) scale(.96)',filter:'blur(2px)'},
-    {opacity:1,transform:'translateY(5%) scale(1.012)',filter:'blur(0px)',offset:.76},
-    {opacity:1,transform:'translateY(-1.5%) scale(1)',filter:'blur(0px)',offset:.9},
-    {opacity:1,transform:'translateY(0) scale(1)',filter:'blur(0px)'}
-   ],{duration,easing:'cubic-bezier(.2,.72,.25,1)',fill:'both'});
+    {opacity:0,transform:'translate3d(0,-120%,0) scale(.97)',offset:0},
+    {opacity:1,transform:'translate3d(0,3%,0) scale(1.008)',offset:.82},
+    {opacity:1,transform:'translate3d(0,-1%,0) scale(1)',offset:.94},
+    {opacity:1,transform:'translate3d(0,0,0) scale(1)',offset:1}
+   ],{
+    duration,
+    delay:col*columnDelay,
+    easing:'cubic-bezier(.22,.68,.28,1)',
+    fill:'both'
+   });
    animations.push({cell,animation});
-   await sleep(stagger);
   }
+  // Oota üksnes terve rea animatsioonide lõppu; ei käivita iga sümbolit eraldi JS-taimeriga.
   await Promise.all(animations.map(({animation})=>animation.finished.catch(()=>{})));
-  // Remove the hidden state while the final animation frame is still applied,
-  // then cancel the fill effect to hand rendering back to the cell's normal CSS.
   animations.forEach(({cell,animation})=>{
    cell.classList.remove('drop-pending');
    animation.cancel();
@@ -682,9 +682,9 @@ body.turbo .reel-shell,body.turbo #board{width:100%;max-width:100%;transform:non
 /* Kõik kukkumist ootavad sümbolid on peidus, sh SCATTER ja selle kuma. */
 #board .cell.drop-pending,
 #board .cell.scatter.drop-pending{
- opacity:0!important;
- transform:translateY(-125%) scale(.96)!important;
- visibility:visible!important;
+ opacity:0;
+ transform:translate3d(0,-120%,0) scale(.97);
+ visibility:visible;
 }
 </style></body></html>
 
