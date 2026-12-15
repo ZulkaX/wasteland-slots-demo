@@ -420,8 +420,8 @@ function savePlayerProgress(){if(!playerNickname||busy)return;try{localStorage.s
 function updatePlayerNameTag(){const tag=$('playerNameTag'),value=$('playerNameValue');if(tag&&value){tag.hidden=!playerNickname;value.textContent=playerNickname;}}
 function finishPlayerSetup(){const input=$('nicknameInput'),error=$('nicknameError');const name=(input?.value||'').trim().replace(/\\s+/g,' ').slice(0,18);if(name.length<2){if(error)error.textContent='Hüüdnimi peab olema vähemalt 2 tähemärki.';input?.focus();return}playerNickname=name;savePlayerProgress();updatePlayerNameTag();$('playerSetup').hidden=true;if(error)error.textContent='';}
 function initializePlayerSetup(){updatePlayerNameTag();if(!playerNickname){$('playerSetup').hidden=false;setTimeout(()=> $('nicknameInput')?.focus(),80)}}
-const RTP_PAY_SCALE=0.64; // Põhimängu sümbolivõitude kordaja.
-const BONUS_RTP_PAY_SCALE=1.316; // Boonusostu 100x panuse suhtes kalibreeritud; 1 000 000 vooru simulatsioonis RTP 96.17%.
+const RTP_PAY_SCALE=0.4994; // Põhimängu võidukordaja; koos Scatterist saadava boonusega kogumängu RTP ligikaudu 96%.
+const BONUS_RTP_PAY_SCALE=1.3135; // Ostetud boonuse 100x panuse suhtes kalibreeritud; simulatsiooniline RTP ligikaudu 96%.
 const moneyRound=n=>Math.round((n+Number.EPSILON)*100)/100;
 const $=id=>document.getElementById(id),fmt=n=>'€'+n.toFixed(2);
 loadPlayerProgress();function choose(){if(Math.random()<.02)return {id:'scatter',file:'scatter.webp',name:'SCATTER'};if(Math.random()<.016){let value=2+Math.floor(Math.random()*9);return {id:'multiplier',value,file:`multiplier-${value}x.webp`,name:`${value}X KORDAJA`}}let total=symbols.reduce((a,s)=>a+s.weight,0),r=Math.random()*total;for(let s of symbols){r-=s.weight;if(r<=0)return s}return symbols[0]}
@@ -656,8 +656,8 @@ while(cascades<20){
   symbols.forEach(s=>{let ids=[];board.forEach((v,i)=>{if(v.id===s.id)ids.push(i)});if(ids.length>=8)wins.push({s,ids})});
   if(!wins.length)break;
   let ids=[...new Set(wins.flatMap(w=>w.ids))].sort((a,b)=>a-b);
-  let win=moneyRound(wins.reduce((a,w)=>a+w.s.pays[(w.ids.length>=12)?2:(w.ids.length>=10)?1:0]*(bet/2)*(isFree?BONUS_RTP_PAY_SCALE:RTP_PAY_SCALE),0));
-  baseTotal=moneyRound(baseTotal+win);
+  let win=wins.reduce((a,w)=>a+w.s.pays[(w.ids.length>=12)?2:(w.ids.length>=10)?1:0]*(bet/2)*(isFree?BONUS_RTP_PAY_SCALE:RTP_PAY_SCALE),0);
+  baseTotal+=win;
   showCellWinLabels(wins,isFree?BONUS_RTP_PAY_SCALE:RTP_PAY_SCALE);
   showTumbleTotal(baseTotal);
   ids.forEach(i=>$('board').children[i]?.classList.add('win'));
@@ -705,8 +705,9 @@ if(baseTotal>0&&isFree){
  if(landedMultiplierTotal>0){
   bonusMultiplier+=landedMultiplierTotal;
   multiplierTotal=landedMultiplierTotal;
-  multiplier=bonusMultiplier;
  }
+ // Varem kogutud boonus-kordaja rakendub igale järgnevale võidule, ka siis, kui uut kordajat ei kuku.
+ multiplier=bonusMultiplier>0?bonusMultiplier:1;
 }else if(baseTotal>0){
  multiplierTotal=landedMultiplierTotal;
  multiplier=multiplierTotal>0?multiplierTotal:1;
