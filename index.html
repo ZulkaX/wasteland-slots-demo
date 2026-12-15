@@ -68,23 +68,23 @@ button{font:inherit;color:inherit;cursor:pointer}.page{position:relative;z-index
 .center-win-result.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .center-win-result small{display:block;font:800 10px Arial,sans-serif;letter-spacing:2px;color:#cbb487}
 .center-win-result strong{display:block;margin-top:4px;font:900 clamp(32px,8vw,48px) Georgia,serif;text-shadow:0 3px 0 #503014,0 0 18px #f4c76d}
+
+.reel-controls{position:relative;margin:10px 4px 3px;padding:10px 12px 8px;border-top:1px solid rgba(201,163,99,.48);border-radius:0 0 15px 15px;background:linear-gradient(180deg,rgba(8,12,15,.55),rgba(8,10,12,.9))}
+.reel-bet{display:flex;align-items:center;justify-content:center;gap:9px;margin-bottom:8px;color:#c9b68f}.reel-bet span{font:800 9px Arial,sans-serif;letter-spacing:2px}.reel-bet strong{font:900 19px Georgia,serif;color:#ffe4a0}
+.reel-spin-row{display:grid;grid-template-columns:58px minmax(150px,260px) 58px;align-items:center;justify-content:center;gap:16px}
+.reel-spin{width:100%;height:68px;margin:0;font-size:25px;letter-spacing:2px}.bet-adjust{width:54px;height:54px;font-size:26px;justify-self:center}
+.reel-auto{display:flex;justify-content:center;margin-top:8px}.reel-auto .auto{min-width:170px}
+.control-panel{display:flex;flex-direction:column;gap:10px;padding:12px 16px}.panel-topline,.panel-bottomline{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.panel-topline .lastwin-card{max-width:260px}.panel-bottomline .message{flex:1;text-align:left;margin:0}.panel-bottomline .add{white-space:nowrap}
+.balance-dock{min-width:150px;padding:7px 12px}.info-backdrop[hidden]{display:none!important}.info-btn{cursor:pointer;position:relative;z-index:3}
+@media(max-width:560px){.reel-spin-row{grid-template-columns:48px minmax(130px,1fr) 48px;gap:10px}.reel-spin{height:60px;font-size:22px}.bet-adjust{width:46px;height:46px}.panel-topline,.panel-bottomline{flex-wrap:wrap}.panel-topline .lastwin-card{max-width:none;flex:1}.panel-bottomline .message{flex-basis:100%;text-align:center}.balance-dock{min-width:132px}}
 </style></head>
 <body><main class="page">
 
 <section class="hero"><div class="eyebrow">PÄRAST LANGUST · 2089</div><h1 class="logo">WASTELAND REELS</h1><div class="subtitle">ELLU JÄÄ. KERI. VÕIDA.</div><div class="rule"></div></section>
-<section class="reel-shell"><div class="board" id="board" aria-label="6 korda 5 mänguväli"></div><div class="wasteland-flash" id="wastelandFlash" aria-live="polite"></div><div class="tumble-total" id="tumbleTotal" hidden>VARINGU VÕIT €0.00</div><div class="center-win-result" id="centerWinResult"><small>KOGUVÕIT</small><strong id="centerWinAmount">€0.00</strong></div></section>
-<section class="panel control-panel">
-<div class="control-left">
-  <div class="lastwin-card"><label>VIIMANE VÕIT</label><strong id="lastwin">€0.00</strong></div>
-  <div class="message" id="message">Vajuta SPIN — mäng kasutab ainult demokrediiti.</div>
-  <div class="left-tools"><button class="add" id="add">+ DEMO KREDIIT</button><button class="info-btn" id="infoBtn">ⓘ INFO</button></div>
-</div>
-<div class="control-right">
-  <div class="betrow"><button class="round" id="minus">−</button><div class="betbox"><label>PANUS</label><strong id="bet">€0.20</strong></div><button class="round" id="plus">+</button></div>
-  <div class="actions"><button class="auto" id="auto">↻ AUTO: VÄLJAS</button><button class="spin" id="spin">SPIN</button></div>
-</div>
-<div class="balance-dock"><span>SALDO</span><strong id="balance">€100.00</strong></div>
-</section>
+<section class="reel-shell"><div class="board" id="board" aria-label="6 korda 5 mänguväli"></div><div class="wasteland-flash" id="wastelandFlash" aria-live="polite"></div><div class="tumble-total" id="tumbleTotal" hidden>VARINGU VÕIT €0.00</div><div class="center-win-result" id="centerWinResult"><small>KOGUVÕIT</small><strong id="centerWinAmount">€0.00</strong></div>
+<div class="reel-controls"><div class="reel-bet"><span>PANUS</span><strong id="bet">€0.20</strong></div><div class="reel-spin-row"><button class="round bet-adjust" id="minus" aria-label="Vähenda panust">−</button><button class="spin reel-spin" id="spin">SPIN</button><button class="round bet-adjust" id="plus" aria-label="Suurenda panust">+</button></div><div class="reel-auto"><button class="auto" id="auto">↻ AUTO: VÄLJAS</button></div></div></section>
+<section class="panel control-panel"><div class="panel-topline"><div class="lastwin-card"><label>VIIMANE VÕIT</label><strong id="lastwin">€0.00</strong></div><button class="info-btn" id="infoBtn" type="button">ⓘ MÄNGUINFO</button></div><div class="panel-bottomline"><div class="message" id="message">Vajuta SPIN — mäng kasutab ainult demokrediiti.</div><button class="add" id="add">+ DEMO KREDIIT</button><div class="balance-dock"><span>SALDO</span><strong id="balance">€100.00</strong></div></div></section>
 
 <div class="info-backdrop" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle" hidden>
 <section class="info-window"><button class="info-close" id="infoClose" aria-label="Sulge">×</button>
@@ -92,7 +92,7 @@ button{font:inherit;color:inherit;cursor:pointer}.page{position:relative;z-index
 <div class="info-tabs"><span>SÜMBOLITE VÄLJAMAKSED</span><span>MÄNGULOOGIKA</span></div>
 <p class="info-copy">Sümbolid maksavad kõikjal mänguväljal. Võit tekib, kui ekraanil on vähemalt 8 sama sümbolit. Makstav summa sõltub sümbolite arvust.</p>
 <div class="pay-grid" id="infoPays"></div>
-<div class="scatter-rule"><img src="./scatter.webp" alt="Scatter"><div><b>SCATTER</b><br>4 Scatterit: 15 tasuta keerutust ja €6; 5 Scatterit: €10; 6 või rohkem: €200. Scatteri väljamakse skaleerub panusega.</div></div>
+<div class="scatter-rule"><img src="./scatter.webp" alt="Scatter"><div><b>SCATTER</b><br>4 Scatterit: 15 tasuta keerutust + <b id="scatter4Pay">€0.60</b>; 5 Scatterit: <b id="scatter5Pay">€1.00</b>; 6 või rohkem: <b id="scatter6Pay">€20.00</b>. Summad muutuvad vastavalt panusele.</div></div>
 <div class="mult-rule"><b>KORDAJAD 2×–10×</b><p>Kordajad võivad kaskaadide ajal mängulauale kukkuda. Need jäävad varingu lõpuni alles. Varingu lõpus liidetakse kõik lauale jäänud kordajad kokku ja korrutatakse nendega kogu varingu baassumma.</p></div>
 <p class="info-note">Väljamaksed on näidatud 2 € panuse korral. Teiste panuste puhul muutuvad summad võrdeliselt panusega. Tegemist on virtuaalse demomänguga: pärisraha ei kasutata.</p>
 </section></div>
@@ -115,7 +115,7 @@ let balance=100,bet=.2,last=0,busy=false,auto=false,autoTimer=null,board=[],free
 const $=id=>document.getElementById(id),fmt=n=>'€'+n.toFixed(2);function choose(){if(Math.random()<.035)return {id:'scatter',file:'scatter.webp',name:'SCATTER'};if(Math.random()<.035){let value=2+Math.floor(Math.random()*9);return {id:'multiplier',value,file:`multiplier-${value}x.webp`,name:`${value}X KORDAJA`}}let total=symbols.reduce((a,s)=>a+s.weight,0),r=Math.random()*total;for(let s of symbols){r-=s.weight;if(r<=0)return s}return symbols[0]}
 function render(dropIndices=[],animateAll=false){const root=$('board');root.innerHTML='';board.forEach((s,i)=>{let d=document.createElement('div');d.className=(s.id==='multiplier'?'cell multiplier':'cell')+((animateAll||dropIndices.includes(i))?' drop':'');if(animateAll||dropIndices.includes(i))d.style.animationDelay=((i%6)*.075+Math.floor(i/6)*.025)+'s';d.innerHTML=`<img src="./${s.file}" alt="${s.name}">`;root.append(d)});$('balance').textContent=fmt(balance);$('lastwin').textContent=fmt(last);$('bet').textContent=fmt(bet);if($('freepill'))$('freepill').textContent='TASUTA: '+freeSpins}
 function makeBoard(){board=Array.from({length:30},choose);render()}
-function renderPays(){const root=$('infoPays');if(!root)return;root.innerHTML='';symbols.forEach(s=>{let d=document.createElement('div');d.className='info-pay';d.innerHTML=`<img src="./${s.file}" alt="${s.name}"><div><b>${s.name}</b><small>8–9: ${fmt(s.pays[0]*bet/2)}<br>10–11: ${fmt(s.pays[1]*bet/2)}<br>12–30: ${fmt(s.pays[2]*bet/2)}</small></div>`;root.append(d)})}
+function renderPays(){const root=$('infoPays');if(root){root.innerHTML='';symbols.forEach(sym=>{let d=document.createElement('div');d.className='info-pay';d.innerHTML=`<img src="./${sym.file}" alt="${sym.name}"><div><b>${sym.name}</b><small>8–9: ${fmt(sym.pays[0]*bet/2)}<br>10–11: ${fmt(sym.pays[1]*bet/2)}<br>12–30: ${fmt(sym.pays[2]*bet/2)}</small></div>`;root.append(d)})}if($('scatter4Pay'))$('scatter4Pay').textContent=fmt(6*bet/2);if($('scatter5Pay'))$('scatter5Pay').textContent=fmt(10*bet/2);if($('scatter6Pay'))$('scatter6Pay').textContent=fmt(200*bet/2)}
 function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
 function showMultiplier(value){const el=$('wastelandFlash');if(!el)return;el.textContent='×'+value+' KORDAJA';el.classList.remove('show');void el.offsetWidth;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1250)}
 function showTumbleTotal(value){const el=$('tumbleTotal');el.hidden=false;el.textContent='VARINGU VÕIT '+fmt(value);el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
