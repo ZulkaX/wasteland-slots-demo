@@ -380,8 +380,41 @@ function updateBonusStatus(){
  const running=$('bonusRunningTotal'),runningValue=$('bonusRunningValue');
  if(running)running.hidden=!bonusActive;
  if(runningValue)runningValue.textContent=fmt(bonusRoundWin);
+ const betLocked=bonusActive||freeSpins>0;
+ ['minus','plus'].forEach(id=>{
+  const button=$(id);
+  if(button){
+   button.disabled=betLocked;
+   button.classList.toggle('bet-locked',betLocked);
+   button.setAttribute('aria-disabled',String(betLocked));
+   button.title=betLocked?'Panus on boonuse ajal lukus':'Muuda panust';
+  }
+ });
 }
 function render(dropIndices=[],animateAll=false){const root=$('board');root.innerHTML='';board.forEach((s,i)=>{let d=document.createElement('div');d.className='cell'+(s.id==='multiplier'?' multiplier':'')+(s.id==='scatter'?' scatter':'')+((animateAll||dropIndices.includes(i))?' drop':'');if(animateAll||dropIndices.includes(i))d.style.animationDelay=(i*(turbo?.024:.09))+'s';d.innerHTML=`<img src="./${s.file}" alt="${s.name}">`;root.append(d)});$('balance').textContent=fmt(balance);if($('lastwin'))$('lastwin').textContent=fmt(last);$('bet').textContent=fmt(bet);if($('bonusBuyPrice'))$('bonusBuyPrice').textContent=fmt(bet*100);if($('freepill'))$('freepill').textContent='TASUTA: '+freeSpins;updateBonusStatus()}
+
+async function animateDropSequence(indices){
+ const root=$('board');
+ const ordered=[...new Set(indices)].filter(i=>Number.isInteger(i)&&i>=0&&i<30).sort((a,b)=>a-b);
+ const stagger=turbo?22:95;
+ const duration=turbo?190:540;
+ const active=[];
+ for(const index of ordered){
+  const cell=root.children[index];
+  if(cell){
+   const animation=cell.animate([
+    {opacity:0,transform:'translateY(-145%) scale(.94)',filter:'blur(3px)'},
+    {opacity:1,transform:'translateY(7%) scale(1.015)',filter:'blur(0px)',offset:.72},
+    {opacity:1,transform:'translateY(-2%) scale(1)',filter:'blur(0px)',offset:.88},
+    {opacity:1,transform:'translateY(0) scale(1)',filter:'blur(0px)'}
+   ],{duration,easing:'cubic-bezier(.18,.72,.25,1)',fill:'both'});
+   active.push(animation.finished.catch(()=>{}));
+  }
+  await sleep(stagger);
+ }
+ await Promise.all(active);
+}
+
 function makeBoard(){board=Array.from({length:30},choose);render()}
 function renderPays(){const root=$('infoPays');if(root){root.innerHTML='';symbols.forEach(sym=>{let d=document.createElement('div');d.className='info-pay';d.innerHTML=`<img src="./${sym.file}" alt="${sym.name}"><div><b>${sym.name}</b><small>8–9: ${fmt(sym.pays[0]*bet/2*RTP_PAY_SCALE)}<br>10–11: ${fmt(sym.pays[1]*bet/2*RTP_PAY_SCALE)}<br>12–30: ${fmt(sym.pays[2]*bet/2*RTP_PAY_SCALE)}</small></div>`;root.append(d)})}if($('scatter4Pay'))$('scatter4Pay').textContent=fmt(6*bet/2);if($('scatter5Pay'))$('scatter5Pay').textContent=fmt(10*bet/2);if($('scatter6Pay'))$('scatter6Pay').textContent=fmt(200*bet/2)}
 function sleep(ms){return new Promise(r=>setTimeout(r,ms))}function gameSleep(ms){return sleep(ms*(turbo?0.48:1))}
@@ -483,9 +516,9 @@ while(cascades<20){
     }
   }
   board=nextBoard;
-  render(dropIndices);
+  render();
   cascades++;
-  await gameSleep(4000);
+  await animateDropSequence(dropIndices);
 }
 // Kõik pärast viimast kaskaadi lauale jäänud kordajad liidetakse kokku
 // ning rakendatakse kogu varingu baassummale täpselt üks kord.
@@ -525,7 +558,9 @@ if(isFree&&freeSpins===0){
 }
 $('tumbleTotal').hidden=false;$('tumbleTotal').textContent='VARINGU VÕIT €0.00';busy=false;$('spin').disabled=false;if(auto)autoTimer=setTimeout(spin,1000)}
 function syncAuto(){$('auto').textContent=auto?'↻ AUTO: SEES':'↻ AUTO: VÄLJAS'}
-$('spin').onclick=()=>{if(auto){auto=false;clearTimeout(autoTimer);syncAuto()}spin()};$('minus').onclick=()=>{bet=Math.max(.2,Math.round((bet-.2)*100)/100);render();renderPays()};$('plus').onclick=()=>{bet=Math.min(5,Math.round((bet+.2)*100)/100);render();renderPays()};$('add').onclick=()=>{balance+=50;render();$('message').textContent='Lisatud €50 demokrediiti.'};$('auto').onclick=()=>{auto=!auto;syncAuto();if(auto&&!busy)spin();else clearTimeout(autoTimer)};
+$('spin').onclick=()=>{if(auto){auto=false;clearTimeout(autoTimer);syncAuto()}spin()};
+$('minus').onclick=()=>{if(bonusActive||freeSpins>0)return;bet=Math.max(.2,Math.round((bet-.2)*100)/100);render();renderPays()};
+$('plus').onclick=()=>{if(bonusActive||freeSpins>0)return;bet=Math.min(5,Math.round((bet+.2)*100)/100);render();renderPays()};$('add').onclick=()=>{balance+=50;render();$('message').textContent='Lisatud €50 demokrediiti.'};$('auto').onclick=()=>{auto=!auto;syncAuto();if(auto&&!busy)spin();else clearTimeout(autoTimer)};
 $('turbo').onclick=()=>{turbo=!turbo;document.body.classList.toggle('turbo',turbo);$('turbo').classList.toggle('active',turbo);$('turbo').setAttribute('aria-pressed',String(turbo));$('turbo').textContent=turbo?'⚡ TURBO: SEES':'⚡ TURBO: VÄLJAS'};
 $('buyBonus').onclick=()=>{
  if(busy||bonusActive||freeSpins>0)return;
@@ -622,6 +657,12 @@ body.turbo .reel-shell,body.turbo #board{width:100%;max-width:100%;transform:non
 }
 .center-win-result.bonus-end small{font-size:clamp(13px,3vw,20px)!important;letter-spacing:2px!important;color:#ffe0a0!important}
 .center-win-result.bonus-end strong{font-size:clamp(42px,12vw,76px)!important;text-shadow:0 3px 0 #4b2c10,0 0 30px #f2bd5eaa!important}
+</style><style>
+/* Panus on boonuse vältel lukus ka klaviatuuri/skripti kaudu tehtavate klikkide korral. */
+.round:disabled,.round.bet-locked{
+ opacity:.42!important;filter:grayscale(.75)!important;cursor:not-allowed!important;
+ box-shadow:0 2px 5px #0007!important;
+}
 </style></body></html>
 
 
