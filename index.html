@@ -323,10 +323,20 @@ body.turbo .multiplier-flyer{transition-duration:.38s!important}
 body.turbo .tumble-total.bump{animation-duration:.22s!important}
 @media(max-width:420px){.reel-auto .auto,.reel-auto .turbo{flex-basis:135px;padding:12px 10px;font-size:10px}}
 </style></head>
-<body><div class="bonus-intro" id="bonusIntro" aria-live="polite"><div class="bonus-intro-title">WASTELAND SPINS</div><div class="bonus-intro-sub">ELLUJÄÄMINE ALGAB</div><button class="bonus-intro-start" id="bonusStartButton" type="button" hidden>ALUSTA KEERUTUSTEGA</button></div><main class="page">
+<body><div class="player-setup-backdrop" id="playerSetup" hidden>
+<section class="player-setup-card" role="dialog" aria-modal="true" aria-labelledby="playerSetupTitle">
+ <div class="player-setup-kicker">WASTELAND REELS</div>
+ <h2 id="playerSetupTitle">TERE TULEMAST!</h2>
+ <p>Vali endale mängijanimi. Sinu saldo ja nimi salvestatakse selles brauseris.</p>
+ <label for="nicknameInput">HÜÜDNIMI</label>
+ <input id="nicknameInput" type="text" maxlength="18" autocomplete="nickname" placeholder="Sinu hüüdnimi">
+ <div class="player-setup-error" id="nicknameError" aria-live="polite"></div>
+ <button id="saveNickname" type="button">ALUSTA MÄNGU</button>
+</section></div>
+<div class="bonus-intro" id="bonusIntro" aria-live="polite"><div class="bonus-intro-title">WASTELAND SPINS</div><div class="bonus-intro-sub">ELLUJÄÄMINE ALGAB</div><button class="bonus-intro-start" id="bonusStartButton" type="button" hidden>ALUSTA KEERUTUSTEGA</button></div><main class="page">
 
 <section class="hero"><div class="eyebrow">TÜHERMAA · AASTA 2089</div><h1 class="logo">WASTELAND REELS</h1><div class="subtitle">VIIMNE LOOTUS PEITUB JÄRGMISES KEERUTUSES.</div><div class="rule"></div></section>
-<div class="game-top-tools"><button class="add add-mini" id="add" type="button">+ DEMO KREDIIT</button><div class="top-tools-right"><div class="balance-mini"><span>SALDO</span><strong id="balance">€100.00</strong></div><button class="info-btn info-mini" id="infoBtn" type="button">ⓘ INFO</button></div></div>
+<div class="game-top-tools"><div class="player-name-mini" id="playerNameTag" hidden><span>MÄNGIJA</span><strong id="playerNameValue"></strong></div><button class="add add-mini" id="add" type="button">+ DEMO KREDIIT</button><div class="top-tools-right"><div class="balance-mini"><span>SALDO</span><strong id="balance">€100.00</strong></div><button class="info-btn info-mini" id="infoBtn" type="button">ⓘ INFO</button></div></div>
 <section class="reel-shell"><div class="bonus-status" id="bonusStatus" hidden></div><div class="win-totals" id="winTotals"><div class="tumble-total" id="tumbleTotal">VARINGU VÕIT €0.00</div><div class="bonus-running-total" id="bonusRunningTotal" hidden><span>BOONUSE JOOKSEV VÕIT</span><strong id="bonusRunningValue">€0.00</strong></div></div><div class="bonus-multiplier-display" id="bonusMultiplierDisplay" hidden><span>KOGUTUD KORDAJAD</span><strong id="bonusMultiplierValue">×0</strong><small>RAKENDUB BOONUSE VÕITUDELE</small></div><div class="board" id="board" aria-label="6 korda 5 mänguväli"></div><div class="hit-win-flash" id="hitWinFlash" aria-live="polite"><small>TABAMUSE VÕIT</small><strong id="hitWinAmount">€0.00</strong></div><div class="wasteland-flash" id="wastelandFlash" aria-live="polite"></div><div class="center-win-result" id="centerWinResult"><small>KOGUVÕIT</small><strong id="centerWinAmount">€0.00</strong></div>
 <div class="reel-controls"><div class="reel-bet"><span>PANUS</span><strong id="bet">€0.20</strong></div><div class="reel-spin-row"><button class="round bet-adjust" id="minus" aria-label="Vähenda panust">−</button><button class="spin reel-spin" id="spin">SPIN</button><button class="round bet-adjust" id="plus" aria-label="Suurenda panust">+</button></div><div class="reel-auto"><button class="auto" id="auto">↻ AUTO: VÄLJAS</button><button class="turbo" id="turbo" aria-pressed="false">⚡ TURBO: VÄLJAS</button></div>
 <div class="bonus-buy-wrap"><button class="bonus-buy" id="buyBonus" type="button">☢ OSTA BOONUS · <span id="bonusBuyPrice">€20.00</span></button><small>15 TASUTA KEERUTUST · 100× PANUS</small></div></div></section>
@@ -365,10 +375,17 @@ const symbols=[
 {id:'aces',file:'aces.webp',name:'ÄSSID',weight:5,pays:[5,20,50]},
 {id:'skull',file:'skull.webp',name:'PEALUU',weight:4,pays:[20,50,100]}
 ];
-let balance=100,bet=.2,last=0,busy=false,auto=false,turbo=false,autoTimer=null,board=[],freeSpins=0,bonusActive=false,bonusMultiplier=0,bonusRoundWin=0;
+let balance=100,bet=.2,last=0,busy=false,auto=false,turbo=false,autoTimer=null,board=[],freeSpins=0,bonusActive=false,bonusMultiplier=0,bonusRoundWin=0,playerNickname='';
+const PLAYER_SAVE_KEY='wasteland-reels-player-v1';
+function loadPlayerProgress(){try{const saved=JSON.parse(localStorage.getItem(PLAYER_SAVE_KEY)||'null');if(saved&&typeof saved.nickname==='string'&&saved.nickname.trim()){playerNickname=saved.nickname.slice(0,18);if(Number.isFinite(saved.balance))balance=Math.max(0,Math.min(100000000,saved.balance));if(Number.isFinite(saved.bet))bet=Math.max(.2,Math.min(5,Math.round(saved.bet*100)/100));}}catch(error){console.warn('Mängija salvestuse laadimine ebaõnnestus.',error)}}
+function savePlayerProgress(){if(!playerNickname||busy)return;try{localStorage.setItem(PLAYER_SAVE_KEY,JSON.stringify({nickname:playerNickname,balance,bet,updatedAt:Date.now()}))}catch(error){console.warn('Mängija salvestamine ebaõnnestus.',error)}}
+function updatePlayerNameTag(){const tag=$('playerNameTag'),value=$('playerNameValue');if(tag&&value){tag.hidden=!playerNickname;value.textContent=playerNickname;}}
+function finishPlayerSetup(){const input=$('nicknameInput'),error=$('nicknameError');const name=(input?.value||'').trim().replace(/\\s+/g,' ').slice(0,18);if(name.length<2){if(error)error.textContent='Hüüdnimi peab olema vähemalt 2 tähemärki.';input?.focus();return}playerNickname=name;savePlayerProgress();updatePlayerNameTag();$('playerSetup').hidden=true;if(error)error.textContent='';}
+function initializePlayerSetup(){updatePlayerNameTag();if(!playerNickname){$('playerSetup').hidden=false;setTimeout(()=> $('nicknameInput')?.focus(),80)}}
 const RTP_PAY_SCALE=0.64; // Kalibreeritud 500 000 tasulise keerutuse simulatsiooniga; sisaldab tasuta keerutusi, varinguid ja kordajaid.
 const moneyRound=n=>Math.round((n+Number.EPSILON)*100)/100;
-const $=id=>document.getElementById(id),fmt=n=>'€'+n.toFixed(2);function choose(){if(Math.random()<.02)return {id:'scatter',file:'scatter.webp',name:'SCATTER'};if(Math.random()<.035){let value=2+Math.floor(Math.random()*9);return {id:'multiplier',value,file:`multiplier-${value}x.webp`,name:`${value}X KORDAJA`}}let total=symbols.reduce((a,s)=>a+s.weight,0),r=Math.random()*total;for(let s of symbols){r-=s.weight;if(r<=0)return s}return symbols[0]}
+const $=id=>document.getElementById(id),fmt=n=>'€'+n.toFixed(2);
+loadPlayerProgress();function choose(){if(Math.random()<.02)return {id:'scatter',file:'scatter.webp',name:'SCATTER'};if(Math.random()<.035){let value=2+Math.floor(Math.random()*9);return {id:'multiplier',value,file:`multiplier-${value}x.webp`,name:`${value}X KORDAJA`}}let total=symbols.reduce((a,s)=>a+s.weight,0),r=Math.random()*total;for(let s of symbols){r-=s.weight;if(r<=0)return s}return symbols[0]}
 function updateBonusStatus(){
  const spinButton=$('spin');
  if(spinButton){
@@ -397,7 +414,7 @@ function updateBonusStatus(){
   }
  });
 }
-function render(dropIndices=[],animateAll=false){const root=$('board');root.innerHTML='';board.forEach((s,i)=>{let d=document.createElement('div');d.className='cell'+(s.id==='multiplier'?' multiplier':'')+(s.id==='scatter'?' scatter':'')+((animateAll||dropIndices.includes(i))?' drop':'');if(animateAll||dropIndices.includes(i))d.style.animationDelay=(i*(turbo?.024:.09))+'s';d.innerHTML=`<img src="./${s.file}" alt="${s.name}">`;root.append(d)});$('balance').textContent=fmt(balance);if($('lastwin'))$('lastwin').textContent=fmt(last);$('bet').textContent=fmt(bet);if($('bonusBuyPrice'))$('bonusBuyPrice').textContent=fmt(bet*100);if($('freepill'))$('freepill').textContent='TASUTA: '+freeSpins;updateBonusStatus()}
+function render(dropIndices=[],animateAll=false){const root=$('board');root.innerHTML='';board.forEach((s,i)=>{let d=document.createElement('div');d.className='cell'+(s.id==='multiplier'?' multiplier':'')+(s.id==='scatter'?' scatter':'')+((animateAll||dropIndices.includes(i))?' drop':'');if(animateAll||dropIndices.includes(i))d.style.animationDelay=(i*(turbo?.024:.09))+'s';d.innerHTML=`<img src="./${s.file}" alt="${s.name}">`;root.append(d)});$('balance').textContent=fmt(balance);if($('lastwin'))$('lastwin').textContent=fmt(last);$('bet').textContent=fmt(bet);if($('bonusBuyPrice'))$('bonusBuyPrice').textContent=fmt(bet*100);if($('freepill'))$('freepill').textContent='TASUTA: '+freeSpins;updatePlayerNameTag();savePlayerProgress();updateBonusStatus()}
 
 async function animateDropSequence(origins){
  const root=$('board');
@@ -601,6 +618,7 @@ if(isFree&&freeSpins===0){
 $('tumbleTotal').hidden=false;$('tumbleTotal').textContent='VARINGU VÕIT €0.00';busy=false;$('spin').disabled=false;
 const bonusContinues=bonusActive&&freeSpins>0;
 if(bonusContinues||auto){
+ savePlayerProgress();
  if(autoTimer)clearTimeout(autoTimer);
  const nextDelay=bonusContinues?1300:1000;
  autoTimer=setTimeout(()=>{autoTimer=null;spin()},nextDelay);
@@ -638,7 +656,9 @@ $('infoBtn').onclick=(e)=>{e.preventDefault();renderPays();$('infoModal').hidden
 $('infoClose').onclick=()=>{$('infoModal').hidden=true;$('infoModal').style.display='none'};
 $('infoModal').addEventListener('click',e=>{if(e.target===$('infoModal')){$('infoModal').hidden=true;$('infoModal').style.display='none'}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('infoModal').hidden=true;$('infoModal').style.display='none'}});
-makeBoard();renderPays();syncAuto();
+makeBoard();renderPays();syncAuto();initializePlayerSetup();
+$('saveNickname').onclick=finishPlayerSetup;
+$('nicknameInput').addEventListener('keydown',e=>{if(e.key==='Enter')finishPlayerSetup()});
 </script><style>
 /* Hoia AUTO/TURBO juhtnupud samas reas, et lüliti ei muudaks mängulaua mõõte. */
 .reel-auto{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;width:100%;gap:8px}
@@ -820,6 +840,24 @@ body.turbo .reel-shell,body.turbo #board{width:100%;max-width:100%;transform:non
  .reel-controls{padding-top:5px!important;padding-bottom:4px!important}
  .bonus-buy-wrap{margin-top:4px!important}
 }
+</style><style>
+/* Esmakordse mängija hüüdnime aken */
+.player-setup-backdrop{position:fixed;inset:0;z-index:220;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.84);backdrop-filter:blur(7px)}
+.player-setup-backdrop[hidden]{display:none!important}
+.player-setup-card{width:min(100%,390px);padding:26px 22px 22px;border:1px solid #c59a59;border-radius:20px;text-align:center;background:radial-gradient(ellipse at 50% 0%,rgba(158,103,42,.35),transparent 65%),linear-gradient(145deg,#2c2116,#090d11);box-shadow:0 0 0 4px #090d0d,0 0 46px #d69a4c55,inset 0 0 22px #d49b4b22}
+.player-setup-kicker{font:800 9px Arial,sans-serif;letter-spacing:3px;color:#c5a36d}
+.player-setup-card h2{margin:8px 0;color:#ffe4a0;font:900 clamp(25px,7vw,34px) Georgia,serif;text-shadow:0 0 16px #cf913e66}
+.player-setup-card p{margin:0 0 18px;color:#d4c2a0;font:12px/1.5 Arial,sans-serif}
+.player-setup-card label{display:block;margin-bottom:6px;color:#d4b77e;font:800 9px Arial,sans-serif;letter-spacing:2px}
+.player-setup-card input{width:100%;height:46px;padding:0 13px;border:1px solid #997648;border-radius:9px;outline:none;background:#0e1215;color:#ffe7b0;font:700 16px Arial,sans-serif;text-align:center}
+.player-setup-card input:focus{border-color:#f0ca7a;box-shadow:0 0 0 2px #e6b45844}
+.player-setup-error{min-height:18px;margin-top:5px;color:#ffbd8b;font:10px Arial,sans-serif}
+.player-setup-card button{width:100%;margin-top:8px;padding:13px;border:1px solid #f1d99b;border-radius:28px;background:linear-gradient(#ffe6a5,#c18a37);color:#372712;font:900 12px Arial,sans-serif;letter-spacing:1px;box-shadow:0 3px 12px #0008;cursor:pointer}
+.player-name-mini{display:flex;flex-direction:column;justify-content:center;min-width:0;max-width:118px;padding:4px 8px;border:1px solid rgba(193,153,91,.58);border-radius:8px;background:linear-gradient(145deg,rgba(40,29,19,.9),rgba(8,12,15,.94))}
+.player-name-mini[hidden]{display:none!important}
+.player-name-mini span{font:800 7px Arial,sans-serif;letter-spacing:1.3px;color:#bda77d}
+.player-name-mini strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f1d58f;font:800 11px Arial,sans-serif}
+@media(max-width:560px){.player-name-mini{max-width:92px;padding:3px 6px}.player-name-mini strong{font-size:9px}.player-name-mini span{font-size:6px}}
 </style></body></html>
 
 
