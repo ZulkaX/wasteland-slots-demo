@@ -393,40 +393,43 @@ function updateBonusStatus(){
 }
 function render(dropIndices=[],animateAll=false){const root=$('board');root.innerHTML='';board.forEach((s,i)=>{let d=document.createElement('div');d.className='cell'+(s.id==='multiplier'?' multiplier':'')+(s.id==='scatter'?' scatter':'')+((animateAll||dropIndices.includes(i))?' drop':'');if(animateAll||dropIndices.includes(i))d.style.animationDelay=(i*(turbo?.024:.09))+'s';d.innerHTML=`<img src="./${s.file}" alt="${s.name}">`;root.append(d)});$('balance').textContent=fmt(balance);if($('lastwin'))$('lastwin').textContent=fmt(last);$('bet').textContent=fmt(bet);if($('bonusBuyPrice'))$('bonusBuyPrice').textContent=fmt(bet*100);if($('freepill'))$('freepill').textContent='TASUTA: '+freeSpins;updateBonusStatus()}
 
-async function animateDropSequence(indices){
+async function animateDropSequence(origins){
  const root=$('board');
- const ordered=[...new Set(indices)].filter(i=>Number.isInteger(i)&&i>=0&&i<30).sort((a,b)=>a-b);
- const targets=ordered.map(index=>({index,cell:root.children[index]})).filter(x=>x.cell);
- // Peida kõik liikuvad sümbolid enne animatsiooni algust, sh SCATTER.
- targets.forEach(({cell})=>cell.classList.add('drop-pending'));
+ const moves=(Array.isArray(origins)?origins:[])
+  .filter(move=>move&&Number.isInteger(move.index)&&move.index>=0&&move.index<30&&Number.isFinite(move.fromRow))
+  .map(move=>({index:move.index,fromRow:move.fromRow,cell:root.children[move.index]}))
+  .filter(move=>move.cell);
+ if(!moves.length)return;
+ // Measure actual row pitch, including the grid gap, so each symbol starts
+ // exactly where it used to be (or in the stack just above the board).
+ const top=root.children[0].getBoundingClientRect();
+ const next=root.children[6].getBoundingClientRect();
+ const rowStep=next.top-top.top;
+ moves.forEach(({cell})=>cell.classList.add('drop-pending'));
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
- // Vertikaalne kukkumine: kuus veergu korraga, rida-realt ülevalt alla.
- // Ühes reas ei ole vasakult-paremale viidet.
- const duration=turbo?210:430;
- for(let row=0;row<5;row++){
-  const rowTargets=targets.filter(x=>Math.floor(x.index/6)===row);
-  if(!rowTargets.length)continue;
-  const animations=rowTargets.map(({cell})=>{
-   const animation=cell.animate([
-    {opacity:0,transform:'translate3d(0,-120%,0) scale(.97)',offset:0},
-    {opacity:1,transform:'translate3d(0,3%,0) scale(1.008)',offset:.82},
-    {opacity:1,transform:'translate3d(0,-1%,0) scale(1)',offset:.94},
-    {opacity:1,transform:'translate3d(0,0,0) scale(1)',offset:1}
-   ],{
-    duration,
-    delay:0,
-    easing:'cubic-bezier(.22,.68,.28,1)',
-    fill:'both'
-   });
-   return {cell,animation};
+ const duration=turbo?380:720;
+ const animations=moves.map(({index,fromRow,cell})=>{
+  const targetRow=Math.floor(index/6);
+  const deltaY=(fromRow-targetRow)*rowStep;
+  const startsAbove=fromRow<0;
+  const animation=cell.animate([
+   {opacity:startsAbove?0:1,transform:`translate3d(0,${deltaY}px,0) scale(.97)`,offset:0},
+   {opacity:1,transform:`translate3d(0,${deltaY*.22+7}px,0) scale(1.012)`,offset:.84},
+   {opacity:1,transform:'translate3d(0,-2px,0) scale(1.002)',offset:.94},
+   {opacity:1,transform:'translate3d(0,0,0) scale(1)',offset:1}
+  ],{
+   duration,
+   easing:'cubic-bezier(.16,.68,.22,1)',
+   fill:'both'
   });
-  // Kõik sama rea sümbolid langevad koos; alles siis alustab järgmine rida.
-  await Promise.all(animations.map(({animation})=>animation.finished.catch(()=>{})));
-  animations.forEach(({cell,animation})=>{
-   cell.classList.remove('drop-pending');
-   animation.cancel();
-  });
- }
+  return {cell,animation};
+ });
+ // Kõik veerud kukuvad üheaegselt ja loomuliku kiirenduse/aeglustusega.
+ await Promise.all(animations.map(({animation})=>animation.finished.catch(()=>{})));
+ animations.forEach(({cell,animation})=>{
+  cell.classList.remove('drop-pending');
+  animation.cancel();
+ });
 }
 
 function makeBoard(){board=Array.from({length:30},choose);render()}
@@ -479,7 +482,7 @@ async function animateMultiplierGather(multiplierCells,baseAmount,multiplier){
  await gameSleep(1050);
 }
 
-async function spin(){if(busy)return;const isFree=freeSpins>0;if(!isFree&&balance+1e-8<bet){$('message').textContent='Saldo ei ole piisav. Lisa demokrediiti.';auto=false;syncAuto();return}busy=true;$('spin').disabled=true;$('tumbleTotal').hidden=false;$('tumbleTotal').textContent='VARINGU VÕIT €0.00';if(isFree)freeSpins--;else balance-=bet;last=0;render();$('message').textContent=isFree?'TASUTA KEERUTUS…':'SÜMBOLID KUKUVAD…';board=Array.from({length:30},choose);render();await animateDropSequence(Array.from({length:30},(_,i)=>i))
+async function spin(){if(busy)return;const isFree=freeSpins>0;if(!isFree&&balance+1e-8<bet){$('message').textContent='Saldo ei ole piisav. Lisa demokrediiti.';auto=false;syncAuto();return}busy=true;$('spin').disabled=true;$('tumbleTotal').hidden=false;$('tumbleTotal').textContent='VARINGU VÕIT €0.00';if(isFree)freeSpins--;else balance-=bet;last=0;render();$('message').textContent=isFree?'TASUTA KEERUTUS…':'SÜMBOLID KUKUVAD…';board=Array.from({length:30},choose);render();await animateDropSequence(board.map((s,i)=>({index:i,fromRow:Math.floor(i/6)-5})))
 let scatterCount=board.filter(s=>s.id==='scatter').length;
 let scatterPay=scatterCount>=6?200:scatterCount===5?10:scatterCount===4?6:0;
 if(!isFree&&scatterCount>=4){
@@ -508,7 +511,7 @@ while(cascades<20){
   const removed=new Set(ids);
   const oldBoard=board.slice();
   const nextBoard=Array(30).fill(null);
-  const dropIndices=[];
+  const dropOrigins=[];
   for(let col=0;col<6;col++){
     const survivors=[];
     for(let row=4;row>=0;row--){
@@ -519,20 +522,21 @@ while(cascades<20){
     for(const item of survivors){
       const targetIndex=targetRow*6+col;
       nextBoard[targetIndex]=item.symbol;
-      if(item.from!==targetRow) dropIndices.push(targetIndex);
+      if(item.from!==targetRow)dropOrigins.push({index:targetIndex,fromRow:item.from});
       targetRow--;
     }
+    const newCount=targetRow+1;
     while(targetRow>=0){
       const targetIndex=targetRow*6+col;
       nextBoard[targetIndex]=choose();
-      dropIndices.push(targetIndex);
+      dropOrigins.push({index:targetIndex,fromRow:targetRow-newCount});
       targetRow--;
     }
   }
   board=nextBoard;
   render();
   cascades++;
-  await animateDropSequence(dropIndices);
+  await animateDropSequence(dropOrigins);
 }
 // Kõik pärast viimast kaskaadi lauale jäänud kordajad liidetakse kokku
 // ning rakendatakse kogu varingu baassummale täpselt üks kord.
