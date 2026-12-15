@@ -18,14 +18,7 @@ button{font:inherit;color:inherit;cursor:pointer}.page{position:relative;z-index
 @media(min-width:600px){.page{padding-top:18px}.reel-shell{padding:12px}.board{gap:7px;padding:8px}.cell{aspect-ratio:.9}.panel{padding:16px}.stats{grid-template-columns:1fr 1fr}.pays{grid-template-columns:repeat(9,minmax(0,1fr))}}
 @media(max-width:370px){.page{padding-left:7px;padding-right:7px;gap:9px}.board{gap:3px;padding:4px}.cell{border-radius:6px}.actions{gap:6px}.auto{padding:12px 10px}.spin{width:108px}.pays{gap:3px}.pay small{font-size:7px}}
 
-.tumble-total{position:absolute;z-index:7;top:10px;left:50%;transform:translateX(-50%);padding:7px 16px;border:1px solid rgba(220,179,103,.8);border-radius:20px;background:linear-gradient(145deg,rgba(39,29,18,.96),rgba(8,12,15,.96));color:#ffe3a0;font:900 13px Arial,sans-serif;letter-spacing:1px;box-shadow:0 3px 15px #000b,0 0 15px #d69a4c55;white-space:nowrap;pointer-events:none}.tumble-total.bump{animation:totalBump .38s ease-out}@keyframes totalBump{0%{transform:translateX(-50%) scale(.85)}55%{transform:translateX(-50%) scale(1.13)}100%{transform:translateX(-50%) scale(1)}}.final-win-backdrop{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.76);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .25s ease}.final-win-backdrop.show{opacity:1;pointer-events:auto}.final-win-card{min-width:min(86vw,360px);padding:28px 30px;text-align:center;border:2px solid #d5a85e;border-radius:18px;background:radial-gradient(ellipse at 50% 0%,rgba(119,75,31,.55),transparent 65%),linear-gradient(145deg,#292016,#090d11);box-shadow:0 0 0 5px #090d0d,0 0 50px #e0a84a66,inset 0 0 24px #d49b4b22;transform:scale(.8);transition:transform .35s cubic-bezier(.2,.8,.2,1)}.final-win-backdrop.show .final-win-card{transform:scale(1)}.final-win-card small{display:block;color:#c7ae7d;font:800 11px Arial,sans-serif;letter-spacing:3px}.final-win-card strong{display:block;margin:10px 0;color:#ffe4a0;font:900 clamp(34px,10vw,54px) Georgia,serif;text-shadow:0 3px 0 #4b2c10,0 0 22px #f2bd5e88}.final-win-card button{margin-top:10px;border:1px solid #e5c27b;border-radius:24px;padding:10px 22px;background:linear-gradient(#ffe4a0,#bd8438);color:#2c1c0c;font:900 11px Arial,sans-serif;letter-spacing:1px}.final-win-backdrop[hidden]{display:none}position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%) scale(.86);opacity:0;pointer-events:none;min-width:150px;padding:12px 22px;text-align:center;border:1px solid rgba(202,157,86,.75);border-radius:8px;background:linear-gradient(145deg,rgba(37,34,25,.94),rgba(9,17,22,.96));box-shadow:0 0 0 3px rgba(13,20,23,.7),0 0 22px rgba(190,126,54,.24),inset 0 0 18px rgba(198,144,72,.12);color:#e6c58b;font:900 clamp(22px,6vw,34px) Georgia,serif;letter-spacing:2px;text-shadow:0 2px 0 #392819,0 0 12px rgba(210,151,79,.5)}
-.wasteland-flash:before,.wasteland-flash:after{content:"";position:absolute;inset:-12px;border-radius:12px;pointer-events:none;background:radial-gradient(circle at 15% 28%,rgba(226,169,94,.85) 0 1px,transparent 3px),radial-gradient(circle at 82% 18%,rgba(194,126,61,.8) 0 1px,transparent 3px),radial-gradient(circle at 75% 82%,rgba(220,176,112,.7) 0 1px,transparent 3px),radial-gradient(circle at 24% 76%,rgba(177,113,58,.8) 0 1px,transparent 3px);opacity:0}
-.wasteland-flash.show{animation:rustedPulse 1.15s ease-out forwards}
-.wasteland-flash.show:before{animation:emberDrift 1.15s ease-out forwards}
-.wasteland-flash.show:after{animation:emberDrift 1.15s ease-out .08s forwards;filter:blur(2px)}
-@keyframes rustedPulse{0%{opacity:0;transform:translate(-50%,-50%) scale(.72);filter:blur(3px)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.04);filter:blur(0)}34%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-58%) scale(1.06)}}
-@keyframes emberDrift{0%{opacity:0;transform:scale(.65)}24%{opacity:.85}100%{opacity:0;transform:scale(1.35) translateY(-9px)}}
-@media(prefers-reduced-motion:reduce){.wasteland-flash.show,.wasteland-flash.show:before,.wasteland-flash.show:after{animation:none;opacity:1}}
+.tumble-total{position:absolute;z-index:7;top:10px;left:50%;transform:translateX(-50%);padding:7px 16px;border:1px solid rgba(220,179,103,.8);border-radius:20px;background:linear-gradient(145deg,rgba(39,29,18,.96),rgba(8,12,15,.96));color:#ffe3a0;font:900 13px Arial,sans-serif;letter-spacing:1px;box-shadow:0 3px 15px #000b,0 0 15px #d69a4c55;white-space:nowrap;pointer-events:none}.tumble-total.bump{animation:totalBump .38s ease-out}@keyframes totalBump{0%{transform:translateX(-50%) scale(.85)}55%{transform:translateX(-50%) scale(1.13)}100%{transform:translateX(-50%) scale(1)}}.final-win-backdrop{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.76);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .25s ease}.final-win-backdrop.show{opacity:1;pointer-events:auto}.final-win-card{min-width:min(86vw,360px);padding:28px 30px;text-align:center;border:2px solid #d5a85e;border-radius:18px;background:radial-gradient(ellipse at 50% 0%,rgba(119,75,31,.55),transparent 65%),linear-gradient(145deg,#292016,#090d11);box-shadow:0 0 0 5px #090d0d,0 0 50px #e0a84a66,inset 0 0 24px #d49b4b22;transform:scale(.8);transition:transform .35s cubic-bezier(.2,.8,.2,1)}.final-win-backdrop.show .final-win-card{transform:scale(1)}.final-win-card small{display:block;color:#c7ae7d;font:800 11px Arial,sans-serif;letter-spacing:3px}.final-win-card strong{display:block;margin:10px 0;color:#ffe4a0;font:900 clamp(34px,10vw,54px) Georgia,serif;text-shadow:0 3px 0 #4b2c10,0 0 22px #f2bd5e88}.final-win-card button{margin-top:10px;border:1px solid #e5c27b;border-radius:24px;padding:10px 22px;background:linear-gradient(#ffe4a0,#bd8438);color:#2c1c0c;font:900 11px Arial,sans-serif;letter-spacing:1px}.final-win-backdrop[hidden]{display:none}.wasteland-flash{position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%) scale(.86);opacity:0;pointer-events:none;min-width:150px;padding:12px 22px;text-align:center;border:1px solid rgba(202,157,86,.75);border-radius:8px;background:linear-gradient(145deg,rgba(37,34,25,.94),rgba(9,17,22,.96));box-shadow:0 0 0 3px rgba(13,20,23,.7),0 0 22px rgba(190,126,54,.24),inset 0 0 18px rgba(198,144,72,.12);color:#e6c58b;font:900 clamp(22px,6vw,34px) Georgia,serif;letter-spacing:2px;text-shadow:0 2px 0 #392819,0 0 12px rgba(210,151,79,.5)}.wasteland-flash.show{animation:multiplierPop 1.2s ease-out forwards}@keyframes multiplierPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.65)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.08)}}@media(prefers-reduced-motion:reduce){.wasteland-flash.show,.wasteland-flash.show:before,.wasteland-flash.show:after{animation:none;opacity:1}}
 
 .info-btn{border:1px solid #b18b55;border-radius:28px;padding:13px 13px;background:linear-gradient(145deg,#493724,#17120e);font:800 11px Arial,sans-serif;letter-spacing:1px;color:#f0d39a;box-shadow:0 3px 10px #0008}
 .info-backdrop{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(5px)}.info-backdrop[hidden]{display:none}
@@ -39,12 +32,52 @@ button{font:inherit;color:inherit;cursor:pointer}.page{position:relative;z-index
 .scatter-rule{display:flex;align-items:center;gap:10px;border:1px solid #a17b42;border-radius:10px;padding:8px;margin-top:9px;background:#171510;color:#d7c7a6;font:11px/1.45 Arial,sans-serif}.scatter-rule img{width:54px;height:54px;object-fit:contain}.scatter-rule b,.mult-rule>b{color:#f0d18d;letter-spacing:1px}
 .mult-rule{border:1px solid #785a35;border-radius:10px;padding:9px;margin-top:9px;background:#171510;font:11px/1.5 Arial,sans-serif;color:#d7c7a6}.mult-rule p{margin:4px 0 0}.info-note{text-align:center;color:#9e927c;font:9px/1.5 Arial,sans-serif;margin:10px 4px 0}
 @media(max-width:430px){.actions{gap:5px}.info-btn{padding:12px 8px;font-size:9px}.auto{padding:12px 8px;font-size:9px}.spin{width:98px}.info-window{padding:18px 10px 12px}.info-pay{grid-template-columns:34px 1fr;padding:5px 3px}.info-pay img{width:33px;height:36px}.info-pay b{font-size:9px}.info-pay small{font-size:8px}}
+
+/* Uus juhtpaneeli paigutus */
+.control-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"left right" "balance right";gap:10px 18px;align-items:center;padding:15px 18px;min-height:180px}
+.control-left{grid-area:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;min-width:0}
+.lastwin-card{width:100%;padding:8px 12px;border:1px solid rgba(177,139,83,.55);border-radius:12px;background:linear-gradient(145deg,rgba(49,39,29,.72),rgba(12,15,17,.85))}
+.lastwin-card label,.balance-dock span{display:block;color:#b9a47e;font:800 9px Arial,sans-serif;letter-spacing:1.7px}
+.lastwin-card strong{display:block;color:#f3d996;font:900 25px Georgia,serif;margin-top:2px}
+.control-left .message{text-align:left;margin:0;line-height:1.5}
+.control-left .add{margin-top:2px}
+.control-right{grid-area:right;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:12px}
+.control-right .betrow{margin:0;justify-content:flex-end;gap:9px;width:100%}
+.control-right .betbox{min-width:108px}
+.control-right .actions{width:100%;justify-content:flex-end;gap:9px}
+.control-right .spin{width:130px;height:68px}
+.balance-dock{grid-area:balance;justify-self:end;min-width:175px;padding:8px 14px;border:1px solid #c09a5e;border-radius:12px;background:linear-gradient(145deg,#241c14,#090d10);box-shadow:inset 0 1px #fff2,0 3px 12px #0007;text-align:right}
+.balance-dock strong{display:block;color:#ffe4a0;font:900 28px Georgia,serif;text-shadow:0 2px 5px #000;margin-top:2px}
+.info-top{padding:9px 12px!important;font-size:10px!important}
+@media(max-width:560px){
+ .control-panel{grid-template-columns:1fr;grid-template-areas:"right" "left" "balance";gap:12px;padding:12px}
+ .control-right{align-items:stretch}
+ .control-right .betrow,.control-right .actions{justify-content:center}
+ .control-right .spin{width:116px;height:60px}
+ .control-left{align-items:stretch;gap:8px}
+ .control-left .message{text-align:center}
+ .balance-dock{justify-self:end;min-width:160px}
+ .lastwin-card{display:flex;align-items:center;justify-content:space-between}
+ .lastwin-card strong{font-size:22px;margin:0}
+ .info-top{padding:8px 9px!important}
+}
 </style></head>
 <body><main class="page">
-<header class="topbar"><div class="brandmark">☢ SURVIVAL ZONE</div><button class="wins" id="wins">VÕIDUD</button><div class="wins" id="freepill">TASUTA: 0</div><div class="lang"><b>ET</b><span>EN</span></div></header>
+<header class="topbar"><div class="brandmark">☢ SURVIVAL ZONE</div><button class="wins" id="wins">VÕIDUD</button><button class="info-btn info-top" id="infoBtn">ⓘ INFO</button><div class="wins" id="freepill">TASUTA: 0</div><div class="lang"><b>ET</b><span>EN</span></div></header>
 <section class="hero"><div class="eyebrow">PÄRAST LANGUST · 2089</div><h1 class="logo">WASTELAND REELS</h1><div class="subtitle">ELLU JÄÄ. KERI. VÕIDA.</div><div class="rule"></div></section>
 <section class="reel-shell"><div class="board" id="board" aria-label="6 korda 5 mänguväli"></div><div class="wasteland-flash" id="wastelandFlash" aria-live="polite"></div><div class="tumble-total" id="tumbleTotal" hidden>VARINGU VÕIT €0.00</div></section>
-<section class="panel"><div class="stats"><div class="stat"><label>SALDO</label><strong id="balance">€100.00</strong></div><div class="stat"><label>VIIMANE VÕIT</label><strong id="lastwin">€0.00</strong></div></div><div class="wallet-row" style="justify-content:center;margin-top:9px"><button class="add" id="add">+ DEMO KREDIIT</button></div><div class="betrow"><button class="round" id="minus">−</button><div class="betbox"><label>PANUS</label><strong id="bet">€0.20</strong></div><button class="round" id="plus">+</button></div><div class="actions"><button class="auto" id="auto">↻ AUTO: VÄLJAS</button><button class="info-btn" id="infoBtn">ⓘ INFO</button><button class="spin" id="spin">SPIN</button></div><div class="message" id="message">Vajuta SPIN — mäng kasutab ainult demokrediiti.</div></section>
+<section class="panel control-panel">
+<div class="control-left">
+  <div class="lastwin-card"><label>VIIMANE VÕIT</label><strong id="lastwin">€0.00</strong></div>
+  <div class="message" id="message">Vajuta SPIN — mäng kasutab ainult demokrediiti.</div>
+  <button class="add" id="add">+ DEMO KREDIIT</button>
+</div>
+<div class="control-right">
+  <div class="betrow"><button class="round" id="minus">−</button><div class="betbox"><label>PANUS</label><strong id="bet">€0.20</strong></div><button class="round" id="plus">+</button></div>
+  <div class="actions"><button class="auto" id="auto">↻ AUTO: VÄLJAS</button><button class="spin" id="spin">SPIN</button></div>
+</div>
+<div class="balance-dock"><span>SALDO</span><strong id="balance">€100.00</strong></div>
+</section>
 
 <div class="info-backdrop" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle" hidden>
 <section class="info-window"><button class="info-close" id="infoClose" aria-label="Sulge">×</button>
@@ -56,6 +89,7 @@ button{font:inherit;color:inherit;cursor:pointer}.page{position:relative;z-index
 <div class="mult-rule"><b>KORDAJAD 2×–10×</b><p>Kordajad võivad kaskaadide ajal mängulauale kukkuda. Need jäävad varingu lõpuni alles. Varingu lõpus liidetakse kõik lauale jäänud kordajad kokku ja korrutatakse nendega kogu varingu baassumma.</p></div>
 <p class="info-note">Väljamaksed on näidatud 2 € panuse korral. Teiste panuste puhul muutuvad summad võrdeliselt panusega. Tegemist on virtuaalse demomänguga: pärisraha ei kasutata.</p>
 </section></div>
+<div class="final-win-backdrop" id="finalWin" role="dialog" aria-modal="true" hidden><div class="final-win-card"><small>VARING LÕPPENUD · KOGUVÕIT</small><strong id="finalWinAmount">€0.00</strong><button id="finalWinClose" type="button">JÄTKA</button></div></div>
 <footer class="foot">WASTELAND REELS · MITTE-PÄRISRAHA MÄNGUDEMO</footer>
 </main>
 <script>
