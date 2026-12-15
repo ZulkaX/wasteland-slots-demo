@@ -323,7 +323,7 @@ body.turbo .multiplier-flyer{transition-duration:.38s!important}
 body.turbo .tumble-total.bump{animation-duration:.22s!important}
 @media(max-width:420px){.reel-auto .auto,.reel-auto .turbo{flex-basis:135px;padding:12px 10px;font-size:10px}}
 </style></head>
-<body><div class="bonus-intro" id="bonusIntro" aria-live="polite"><div class="bonus-intro-title">WASTELAND SPINS</div><div class="bonus-intro-sub">ELLUJÄÄMINE ALGAB</div></div><main class="page">
+<body><div class="bonus-intro" id="bonusIntro" aria-live="polite"><div class="bonus-intro-title">WASTELAND SPINS</div><div class="bonus-intro-sub">ELLUJÄÄMINE ALGAB</div><button class="bonus-intro-start" id="bonusStartButton" type="button" hidden>ALUSTA KEERUTUSTEGA</button></div><main class="page">
 
 <section class="hero"><div class="eyebrow">TÜHERMAA · AASTA 2089</div><h1 class="logo">WASTELAND REELS</h1><div class="subtitle">VIIMNE LOOTUS PEITUB JÄRGMISES KEERUTUSES.</div><div class="rule"></div></section>
 <div class="game-top-tools"><button class="add add-mini" id="add" type="button">+ DEMO KREDIIT</button><div class="top-tools-right"><div class="balance-mini"><span>SALDO</span><strong id="balance">€100.00</strong></div><button class="info-btn info-mini" id="infoBtn" type="button">ⓘ INFO</button></div></div>
@@ -376,7 +376,7 @@ function updateBonusStatus(){
  const mult=$('bonusMultiplierDisplay'), multValue=$('bonusMultiplierValue'), spins=$('freeSpinsBadge');
  if(mult)mult.hidden=!bonusActive;
  if(multValue)multValue.textContent='×'+bonusMultiplier;
- if(spins){spins.hidden=!bonusActive;spins.textContent=String(freeSpins)}
+ if(spins){spins.hidden=!bonusActive;spins.textContent='TASUTA: '+freeSpins}
  const running=$('bonusRunningTotal'),runningValue=$('bonusRunningValue');
  if(running)running.hidden=!bonusActive;
  if(runningValue)runningValue.textContent=fmt(bonusRoundWin);
@@ -438,12 +438,27 @@ async function animateDropSequence(origins){
 function makeBoard(){board=Array.from({length:30},choose);render()}
 function renderPays(){const root=$('infoPays');if(root){root.innerHTML='';symbols.forEach(sym=>{let d=document.createElement('div');d.className='info-pay';d.innerHTML=`<img src="./${sym.file}" alt="${sym.name}"><div><b>${sym.name}</b><small>8–9: ${fmt(sym.pays[0]*bet/2*RTP_PAY_SCALE)}<br>10–11: ${fmt(sym.pays[1]*bet/2*RTP_PAY_SCALE)}<br>12–30: ${fmt(sym.pays[2]*bet/2*RTP_PAY_SCALE)}</small></div>`;root.append(d)})}if($('scatter4Pay'))$('scatter4Pay').textContent=fmt(6*bet/2);if($('scatter5Pay'))$('scatter5Pay').textContent=fmt(10*bet/2);if($('scatter6Pay'))$('scatter6Pay').textContent=fmt(200*bet/2)}
 function sleep(ms){return new Promise(r=>setTimeout(r,ms))}function gameSleep(ms){return sleep(ms*(turbo?0.48:1))}
-async function showBonusIntro(title='WASTELAND SPINS',subtitle='ELLUJÄÄMINE ALGAB',duration=2300){
+async function showBonusIntro(title='WASTELAND SPINS',subtitle='ELLUJÄÄMINE ALGAB',duration=2300,waitForStart=false){
  const el=$('bonusIntro');if(!el)return;
+ const startButton=$('bonusStartButton');
  el.querySelector('.bonus-intro-title').textContent=title;
  el.querySelector('.bonus-intro-sub').textContent=subtitle;
+ if(startButton)startButton.hidden=!waitForStart;
+ el.classList.toggle('await-start',waitForStart);
  el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
- await gameSleep(duration);el.classList.remove('show');
+ if(waitForStart){
+  await new Promise(resolve=>{
+   startButton.onclick=()=>{
+    startButton.onclick=null;
+    startButton.hidden=true;
+    el.classList.remove('show','await-start');
+    resolve();
+   };
+  });
+ }else{
+  await gameSleep(duration);
+  el.classList.remove('show');
+ }
 }
 function showMultiplier(value){const el=$('wastelandFlash');if(!el)return;el.textContent='×'+value+' KORDAJA';el.classList.remove('show');void el.offsetWidth;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1250)}
 function showTumbleTotal(value){const el=$('tumbleTotal');el.textContent='VARINGU VÕIT '+fmt(value);el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
@@ -490,7 +505,7 @@ let scatterCount=board.filter(s=>s.id==='scatter').length;
 let scatterPay=scatterCount>=6?200:scatterCount===5?10:scatterCount===4?6:0;
 if(!isFree&&scatterCount>=4){
  bonusActive=true;bonusMultiplier=0;bonusRoundWin=0;freeSpins+=15;
- $('message').textContent='SCATTER! BOONUSVOOR: 15 TASUTA KEERUTUST';render();await showBonusIntro();
+ $('message').textContent='SCATTER! BOONUSVOOR: 15 TASUTA KEERUTUST';render();await showBonusIntro('WASTELAND SPINS','15 TASUTA KEERUTUST',2300,true);
 }else if(isFree&&scatterCount>=3){
  freeSpins+=5;$('message').textContent='BOONUSE KORDUSKÄIVITUS! +5 TASUTA KEERUTUST';render();await showBonusIntro('+5 SPINNI!','BOONUS PIKENEB',2200);
 }
@@ -581,7 +596,7 @@ $('tumbleTotal').hidden=false;$('tumbleTotal').textContent='VARINGU VÕIT €0.0
 const bonusContinues=bonusActive&&freeSpins>0;
 if(bonusContinues||auto){
  if(autoTimer)clearTimeout(autoTimer);
- const nextDelay=bonusContinues?1900:1000;
+ const nextDelay=bonusContinues?1300:1000;
  autoTimer=setTimeout(()=>{autoTimer=null;spin()},nextDelay);
 }
 }
@@ -609,7 +624,7 @@ $('buyConfirmAccept').onclick=async()=>{
  bonusActive=true;bonusMultiplier=0;bonusRoundWin=0;freeSpins=15;
  $('message').textContent='BOONUS OSTETUD! 15 TASUTA KEERUTUST';
  render();
- await showBonusIntro();
+ await showBonusIntro('WASTELAND SPINS','15 TASUTA KEERUTUST',2300,true);
  spin();
 };
 if($('wins'))$('wins').onclick=()=>$('message').textContent='See on tasuta demomäng — pärisraha ei kasutata.';
@@ -698,6 +713,26 @@ body.turbo .reel-shell,body.turbo #board{width:100%;max-width:100%;transform:non
  opacity:0;
  transform:translate3d(0,-120%,0) scale(.97);
  visibility:visible;
+}
+</style><style>
+/* Boonuse alguse suur teade jääb ekraanile kuni mängija vajutab alustamisnuppu. */
+.bonus-intro.await-start.show{
+ opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+ animation:none!important;background:rgba(0,0,0,.72)!important;
+}
+.bonus-intro-start{
+ display:inline-flex;align-items:center;justify-content:center;
+ margin-top:14px;padding:14px 26px;border:2px solid #f3d48e;border-radius:28px;
+ background:linear-gradient(180deg,#ffe6a5,#c18a37);color:#281a0b;
+ font:900 13px Arial,sans-serif;letter-spacing:1.3px;
+ box-shadow:0 0 0 3px #201507,0 0 24px #e6ad4f99,inset 0 1px #fff9;
+ cursor:pointer;
+}
+.bonus-intro-start[hidden]{display:none!important}
+.free-spins-badge{
+ min-width:0!important;height:20px!important;padding:0 6px!important;
+ border-radius:14px!important;font-size:8px!important;letter-spacing:.25px!important;
+ white-space:nowrap!important;box-shadow:0 0 7px #ffd36b99!important;
 }
 </style></body></html>
 
