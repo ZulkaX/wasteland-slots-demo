@@ -744,7 +744,7 @@ function syncAuto(){$('auto').textContent=auto?'↻ AUTO: SEES':'↻ AUTO: VÄLJ
 $('spin').onclick=()=>{if(auto){auto=false;clearTimeout(autoTimer);syncAuto()}spin()};
 $('minus').onclick=()=>{if(bonusActive||freeSpins>0)return;bet=Math.max(.2,Math.round((bet-.2)*100)/100);render();renderPays()};
 $('plus').onclick=()=>{if(bonusActive||freeSpins>0)return;bet=Math.min(5,Math.round((bet+.2)*100)/100);render();renderPays()};$('add').onclick=()=>{balance+=50;render();$('message').textContent='Lisatud €50 demokrediiti.'};$('auto').onclick=()=>{auto=!auto;syncAuto();if(auto&&!busy)spin();else clearTimeout(autoTimer)};
-$('turbo').onclick=()=>{turbo=!turbo;document.body.classList.toggle('turbo',turbo);$('turbo').classList.toggle('active',turbo);$('turbo').setAttribute('aria-pressed',String(turbo));$('turbo').textContent=turbo?'⚡ TURBO: SEES':'⚡ TURBO: VÄLJAS'};
+$('turbo').onclick=()=>{turbo=!turbo;document.body.classList.toggle('turbo',turbo);$('turbo').classList.toggle('active',turbo);$('turbo').setAttribute('aria-pressed',String(turbo));$('turbo').textContent='⚡ TURBO';$('turbo').setAttribute('aria-label',turbo?'Turbo-režiim sees':'Turbo-režiim väljas')};
 $('buyBonus').onclick=()=>{
  if(busy||bonusActive||freeSpins>0)return;
  const cost=moneyRound(bet*100);
@@ -782,8 +782,8 @@ $('nicknameInput').addEventListener('keydown',e=>{if(e.key==='Enter')finishPlaye
 </script><style>
 /* Hoia AUTO/TURBO juhtnupud samas reas, et lüliti ei muudaks mängulaua mõõte. */
 .reel-auto{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;width:100%;gap:8px}
-.reel-auto .auto,.reel-auto .turbo{width:100%;min-width:0;box-sizing:border-box;white-space:nowrap}
-body.turbo .reel-shell,body.turbo #board{width:100%;max-width:100%;transform:none}
+.reel-auto .auto,.reel-auto .turbo{width:100%;min-width:0;max-width:100%;min-height:40px;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:clip}
+/* Turbo muudab ainult animatsioonide kiirust, mitte mängulaua mõõte ega paigutust. */
 </style><style>
 /* SCATTERi eristuv kuldne kujundus – hoiab nähtava kuma ka kukkumise ajal */
 #board .cell.scatter{
