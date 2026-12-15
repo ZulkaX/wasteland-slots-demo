@@ -145,6 +145,19 @@ button{font:inherit;color:inherit;cursor:pointer}.page{position:relative;z-index
 .bonus-buy:hover:not(:disabled){filter:brightness(1.15);box-shadow:inset 0 1px #fff4,0 3px 12px #0009,0 0 20px #dca34e66}
 .bonus-buy:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.6)}
 .bonus-buy-wrap small{font:800 8px Arial,sans-serif;letter-spacing:1.2px;color:#bba47a}
+
+.reel-auto{gap:8px;flex-wrap:wrap}
+.reel-auto .auto,.reel-auto .turbo{min-width:0;flex:1 1 145px}
+.turbo{border:1px solid #b58a48;border-radius:28px;padding:14px 18px;background:linear-gradient(145deg,#392a17,#17100a);font:800 11px Arial,sans-serif;letter-spacing:1.5px;color:#e9c477;box-shadow:0 3px 9px #0008;cursor:pointer}
+.turbo.active{background:linear-gradient(145deg,#f3ca70,#a96b24);color:#241606;border-color:#ffe2a0;box-shadow:0 0 16px #f4b64d88,inset 0 1px #fff8}
+.cell.win{animation-duration:1.08s!important}
+.cell.drop{animation-duration:1.24s!important}
+.multiplier-flyer{transition-duration:.9s!important}
+body.turbo .cell.win{animation-duration:.42s!important}
+body.turbo .cell.drop{animation-duration:.52s!important}
+body.turbo .multiplier-flyer{transition-duration:.38s!important}
+body.turbo .tumble-total.bump{animation-duration:.22s!important}
+@media(max-width:420px){.reel-auto .auto,.reel-auto .turbo{flex-basis:135px;padding:12px 10px;font-size:10px}}
 </style><style>
 /* Boonuse eriline Wasteland-režiim: kuldne raam, sädelev mängulaud ja esile tõstetud boonuseriba */
 body.bonus-mode .reel-shell{border-color:#e4b85e;box-shadow:0 0 0 1px #ffdc8a66,0 0 18px #e6a43b88,0 0 42px #bd641b55,inset 0 0 28px #d38b3022;animation:bonusShellPulse 2.8s ease-in-out infinite}
@@ -165,12 +178,38 @@ body.bonus-mode .hero .logo{text-shadow:0 0 8px #ffdf91,0 0 22px #d78a31,0 4px 1
 .buy-confirm-actions button{flex:1;min-height:42px;border-radius:8px;font:900 10px Arial,sans-serif;letter-spacing:.8px;cursor:pointer}
 #buyConfirmCancel{border:1px solid #75634b;background:#171615;color:#d5c6aa}
 #buyConfirmAccept{border:1px solid #e3b76d;background:linear-gradient(#785225,#38230f);color:#ffe7b0;box-shadow:0 0 12px #c17a2f44}
+
+.reel-auto{gap:8px;flex-wrap:wrap}
+.reel-auto .auto,.reel-auto .turbo{min-width:0;flex:1 1 145px}
+.turbo{border:1px solid #b58a48;border-radius:28px;padding:14px 18px;background:linear-gradient(145deg,#392a17,#17100a);font:800 11px Arial,sans-serif;letter-spacing:1.5px;color:#e9c477;box-shadow:0 3px 9px #0008;cursor:pointer}
+.turbo.active{background:linear-gradient(145deg,#f3ca70,#a96b24);color:#241606;border-color:#ffe2a0;box-shadow:0 0 16px #f4b64d88,inset 0 1px #fff8}
+.cell.win{animation-duration:1.08s!important}
+.cell.drop{animation-duration:1.24s!important}
+.multiplier-flyer{transition-duration:.9s!important}
+body.turbo .cell.win{animation-duration:.42s!important}
+body.turbo .cell.drop{animation-duration:.52s!important}
+body.turbo .multiplier-flyer{transition-duration:.38s!important}
+body.turbo .tumble-total.bump{animation-duration:.22s!important}
+@media(max-width:420px){.reel-auto .auto,.reel-auto .turbo{flex-basis:135px;padding:12px 10px;font-size:10px}}
 </style><style>
 .bonus-intro{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(0,0,0,.22);opacity:0;visibility:hidden;pointer-events:none}
 .bonus-intro.show{visibility:visible;animation:bonusIntroFade 2.3s ease both}
 .bonus-intro-title{font-family:Impact,'Arial Black',sans-serif;font-size:clamp(38px,9vw,88px);font-weight:1000;letter-spacing:clamp(3px,1vw,10px);text-align:center;color:#ffe6a0;text-shadow:0 0 8px #fff0b0,0 0 20px #e6a43b,0 0 42px #bd641b,0 5px 12px #000}
 .bonus-intro-sub{font:900 11px Arial,sans-serif;letter-spacing:5px;color:#e8c98c;text-shadow:0 2px 6px #000}
 @keyframes bonusIntroFade{0%{opacity:0;transform:scale(.88)}12%,78%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.04)}}
+
+.reel-auto{gap:8px;flex-wrap:wrap}
+.reel-auto .auto,.reel-auto .turbo{min-width:0;flex:1 1 145px}
+.turbo{border:1px solid #b58a48;border-radius:28px;padding:14px 18px;background:linear-gradient(145deg,#392a17,#17100a);font:800 11px Arial,sans-serif;letter-spacing:1.5px;color:#e9c477;box-shadow:0 3px 9px #0008;cursor:pointer}
+.turbo.active{background:linear-gradient(145deg,#f3ca70,#a96b24);color:#241606;border-color:#ffe2a0;box-shadow:0 0 16px #f4b64d88,inset 0 1px #fff8}
+.cell.win{animation-duration:1.08s!important}
+.cell.drop{animation-duration:1.24s!important}
+.multiplier-flyer{transition-duration:.9s!important}
+body.turbo .cell.win{animation-duration:.42s!important}
+body.turbo .cell.drop{animation-duration:.52s!important}
+body.turbo .multiplier-flyer{transition-duration:.38s!important}
+body.turbo .tumble-total.bump{animation-duration:.22s!important}
+@media(max-width:420px){.reel-auto .auto,.reel-auto .turbo{flex-basis:135px;padding:12px 10px;font-size:10px}}
 </style><style>
 /* Boonuse HUD: keerutuste arv spin-nupu juures ja kordajate kogusumma eraldi */
 .bonus-multiplier-display{width:min(310px,92%);margin:7px auto 10px;padding:8px 14px 9px;border:1px solid #d5a657;border-radius:12px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#8d5b2788,transparent 70%),linear-gradient(145deg,#24190f,#090d10);box-shadow:0 0 12px #d58e3b66,inset 0 0 16px #e3a44322}
@@ -181,6 +220,19 @@ body.bonus-mode .hero .logo{text-shadow:0 0 8px #ffdf91,0 0 22px #d78a31,0 4px 1
 .free-spins-badge{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;min-width:24px;height:24px;margin-left:8px;padding:0 6px;border:1px solid #ffe39a;border-radius:50px;background:linear-gradient(#ffe4a0,#a96b25);color:#241508;font:1000 13px Arial,sans-serif;box-shadow:0 0 8px #ffd36b,0 0 16px #d58e3b88}
 .free-spins-badge[hidden]{display:none!important}
 body.bonus-mode .reel-spin{box-shadow:0 0 12px #d99439aa,inset 0 0 12px #ffdc8a22}
+
+.reel-auto{gap:8px;flex-wrap:wrap}
+.reel-auto .auto,.reel-auto .turbo{min-width:0;flex:1 1 145px}
+.turbo{border:1px solid #b58a48;border-radius:28px;padding:14px 18px;background:linear-gradient(145deg,#392a17,#17100a);font:800 11px Arial,sans-serif;letter-spacing:1.5px;color:#e9c477;box-shadow:0 3px 9px #0008;cursor:pointer}
+.turbo.active{background:linear-gradient(145deg,#f3ca70,#a96b24);color:#241606;border-color:#ffe2a0;box-shadow:0 0 16px #f4b64d88,inset 0 1px #fff8}
+.cell.win{animation-duration:1.08s!important}
+.cell.drop{animation-duration:1.24s!important}
+.multiplier-flyer{transition-duration:.9s!important}
+body.turbo .cell.win{animation-duration:.42s!important}
+body.turbo .cell.drop{animation-duration:.52s!important}
+body.turbo .multiplier-flyer{transition-duration:.38s!important}
+body.turbo .tumble-total.bump{animation-duration:.22s!important}
+@media(max-width:420px){.reel-auto .auto,.reel-auto .turbo{flex-basis:135px;padding:12px 10px;font-size:10px}}
 </style><style>
 /* Scatter sümbolid: tugevam soe kuma ja aeglane pulseerimine */
 .cell.scatter{z-index:4;overflow:visible}
@@ -189,17 +241,43 @@ body.bonus-mode .reel-spin{box-shadow:0 0 12px #d99439aa,inset 0 0 12px #ffdc8a2
 @keyframes scatterPulse{from{transform:scale(1);filter:drop-shadow(0 0 4px #fff0a8) drop-shadow(0 0 9px #ffc247)}to{transform:scale(1.055);filter:drop-shadow(0 0 9px #fff4bd) drop-shadow(0 0 18px #ffb52e) drop-shadow(0 0 28px #ff7b20)}}
 @keyframes scatterAura{from{opacity:.35;transform:scale(.88)}to{opacity:1;transform:scale(1.12)}}
 .bonus-intro-title{color:#ffe29a;text-shadow:0 0 10px #fff0b0,0 0 24px #e6a43b,0 0 48px #bd641b,0 5px 12px #000}
+
+.reel-auto{gap:8px;flex-wrap:wrap}
+.reel-auto .auto,.reel-auto .turbo{min-width:0;flex:1 1 145px}
+.turbo{border:1px solid #b58a48;border-radius:28px;padding:14px 18px;background:linear-gradient(145deg,#392a17,#17100a);font:800 11px Arial,sans-serif;letter-spacing:1.5px;color:#e9c477;box-shadow:0 3px 9px #0008;cursor:pointer}
+.turbo.active{background:linear-gradient(145deg,#f3ca70,#a96b24);color:#241606;border-color:#ffe2a0;box-shadow:0 0 16px #f4b64d88,inset 0 1px #fff8}
+.cell.win{animation-duration:1.08s!important}
+.cell.drop{animation-duration:1.24s!important}
+.multiplier-flyer{transition-duration:.9s!important}
+body.turbo .cell.win{animation-duration:.42s!important}
+body.turbo .cell.drop{animation-duration:.52s!important}
+body.turbo .multiplier-flyer{transition-duration:.38s!important}
+body.turbo .tumble-total.bump{animation-duration:.22s!important}
+@media(max-width:420px){.reel-auto .auto,.reel-auto .turbo{flex-basis:135px;padding:12px 10px;font-size:10px}}
 </style><style>
 /* Boonuse ajal näita varingu ja kogu boonuse võitu kõrvuti */
-.win-totals{position:relative;z-index:7;top:auto;left:auto;transform:none;display:flex;align-items:stretch;justify-content:center;gap:8px;width:max-content;max-width:96%;margin:3px auto 9px;pointer-events:none}
-.win-totals .tumble-total{position:relative;top:auto;left:auto;transform:none;white-space:nowrap;min-width:170px;text-align:center}
-.bonus-running-total{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:190px;padding:5px 13px;border:1px solid #d5a657;border-radius:20px;background:linear-gradient(145deg,rgba(49,34,19,.97),rgba(7,12,15,.98));color:#ffe3a0;box-shadow:0 3px 15px #000b,0 0 15px #d69a4c55}
+.win-totals{position:relative;z-index:7;top:auto;left:auto;transform:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:6px;width:100%;max-width:100%;margin:3px auto 9px;padding:0 2px;box-sizing:border-box;pointer-events:none}
+.win-totals .tumble-total{position:relative;top:auto;left:auto;transform:none;white-space:normal;min-width:0;width:100%;box-sizing:border-box;text-align:center;display:flex;align-items:center;justify-content:center;min-height:43px;padding:6px 5px;font-size:clamp(9px,2.6vw,13px);letter-spacing:.35px;line-height:1.15}
+.bonus-running-total{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;width:100%;box-sizing:border-box;padding:5px 6px;border:1px solid #d5a657;border-radius:20px;background:linear-gradient(145deg,rgba(49,34,19,.97),rgba(7,12,15,.98));color:#ffe3a0;box-shadow:0 3px 15px #000b,0 0 15px #d69a4c55}
 .bonus-running-total[hidden]{display:none!important}
 .bonus-running-total span{font:900 8px Arial,sans-serif;letter-spacing:1px;color:#d9bd87}
 .bonus-running-total strong{font:900 15px Arial,sans-serif;color:#fff0bf;text-shadow:0 0 8px #d99439}
-@media(max-width:560px){.win-totals{gap:4px;width:calc(100% - 12px)}.win-totals .tumble-total,.bonus-running-total{min-width:0;flex:1;padding:6px 5px;font-size:10px}.bonus-running-total span{font-size:7px;letter-spacing:.4px}.bonus-running-total strong{font-size:12px}}
+@media(max-width:560px){.win-totals{gap:5px}.win-totals .tumble-total{font-size:9px;padding:5px 3px}.bonus-running-total span{font-size:6.5px;letter-spacing:.25px}.bonus-running-total strong{font-size:12px}}
 .win-totals .tumble-total.bump{animation:winPanelBump .38s ease-out}
 @keyframes winPanelBump{0%{transform:scale(.88)}55%{transform:scale(1.08)}100%{transform:scale(1)}}
+
+.reel-auto{gap:8px;flex-wrap:wrap}
+.reel-auto .auto,.reel-auto .turbo{min-width:0;flex:1 1 145px}
+.turbo{border:1px solid #b58a48;border-radius:28px;padding:14px 18px;background:linear-gradient(145deg,#392a17,#17100a);font:800 11px Arial,sans-serif;letter-spacing:1.5px;color:#e9c477;box-shadow:0 3px 9px #0008;cursor:pointer}
+.turbo.active{background:linear-gradient(145deg,#f3ca70,#a96b24);color:#241606;border-color:#ffe2a0;box-shadow:0 0 16px #f4b64d88,inset 0 1px #fff8}
+.cell.win{animation-duration:1.08s!important}
+.cell.drop{animation-duration:1.24s!important}
+.multiplier-flyer{transition-duration:.9s!important}
+body.turbo .cell.win{animation-duration:.42s!important}
+body.turbo .cell.drop{animation-duration:.52s!important}
+body.turbo .multiplier-flyer{transition-duration:.38s!important}
+body.turbo .tumble-total.bump{animation-duration:.22s!important}
+@media(max-width:420px){.reel-auto .auto,.reel-auto .turbo{flex-basis:135px;padding:12px 10px;font-size:10px}}
 </style><style>
 /* Cascade fix: keep falling symbols visible throughout their movement.
    The previous dropIn animation started at opacity:0, causing a visible blink. */
@@ -211,6 +289,19 @@ body.bonus-mode .reel-spin{box-shadow:0 0 12px #d99439aa,inset 0 0 12px #ffdc8a2
   88%{opacity:1;transform:translateY(-2px) scale(1);filter:none}
   100%{opacity:1;transform:translateY(0) scale(1);filter:none}
 }
+
+.reel-auto{gap:8px;flex-wrap:wrap}
+.reel-auto .auto,.reel-auto .turbo{min-width:0;flex:1 1 145px}
+.turbo{border:1px solid #b58a48;border-radius:28px;padding:14px 18px;background:linear-gradient(145deg,#392a17,#17100a);font:800 11px Arial,sans-serif;letter-spacing:1.5px;color:#e9c477;box-shadow:0 3px 9px #0008;cursor:pointer}
+.turbo.active{background:linear-gradient(145deg,#f3ca70,#a96b24);color:#241606;border-color:#ffe2a0;box-shadow:0 0 16px #f4b64d88,inset 0 1px #fff8}
+.cell.win{animation-duration:1.08s!important}
+.cell.drop{animation-duration:1.24s!important}
+.multiplier-flyer{transition-duration:.9s!important}
+body.turbo .cell.win{animation-duration:.42s!important}
+body.turbo .cell.drop{animation-duration:.52s!important}
+body.turbo .multiplier-flyer{transition-duration:.38s!important}
+body.turbo .tumble-total.bump{animation-duration:.22s!important}
+@media(max-width:420px){.reel-auto .auto,.reel-auto .turbo{flex-basis:135px;padding:12px 10px;font-size:10px}}
 </style><style>
 /* Stable reel appearance: identical tile backing and symbol shadow before, during and after cascades */
 .cell{background:linear-gradient(145deg,rgba(18,23,27,.34),rgba(4,7,10,.48))!important;box-shadow:inset 0 0 0 1px rgba(195,166,112,.055)!important}
@@ -218,13 +309,26 @@ body.bonus-mode .reel-spin{box-shadow:0 0 12px #d99439aa,inset 0 0 12px #ffdc8a2
 .cell img{filter:drop-shadow(0 4px 5px rgba(0,0,0,.48))!important}
 .cell.multiplier img{filter:drop-shadow(0 3px 5px rgba(0,0,0,.52)) drop-shadow(0 0 5px #ff9b32)!important}
 .cell.drop img{filter:drop-shadow(0 4px 5px rgba(0,0,0,.48))!important}
+
+.reel-auto{gap:8px;flex-wrap:wrap}
+.reel-auto .auto,.reel-auto .turbo{min-width:0;flex:1 1 145px}
+.turbo{border:1px solid #b58a48;border-radius:28px;padding:14px 18px;background:linear-gradient(145deg,#392a17,#17100a);font:800 11px Arial,sans-serif;letter-spacing:1.5px;color:#e9c477;box-shadow:0 3px 9px #0008;cursor:pointer}
+.turbo.active{background:linear-gradient(145deg,#f3ca70,#a96b24);color:#241606;border-color:#ffe2a0;box-shadow:0 0 16px #f4b64d88,inset 0 1px #fff8}
+.cell.win{animation-duration:1.08s!important}
+.cell.drop{animation-duration:1.24s!important}
+.multiplier-flyer{transition-duration:.9s!important}
+body.turbo .cell.win{animation-duration:.42s!important}
+body.turbo .cell.drop{animation-duration:.52s!important}
+body.turbo .multiplier-flyer{transition-duration:.38s!important}
+body.turbo .tumble-total.bump{animation-duration:.22s!important}
+@media(max-width:420px){.reel-auto .auto,.reel-auto .turbo{flex-basis:135px;padding:12px 10px;font-size:10px}}
 </style></head>
 <body><div class="bonus-intro" id="bonusIntro" aria-live="polite"><div class="bonus-intro-title">WASTELAND SPINS</div><div class="bonus-intro-sub">ELLUJÄÄMINE ALGAB</div></div><main class="page">
 
 <section class="hero"><div class="eyebrow">TÜHERMAA · AASTA 2089</div><h1 class="logo">WASTELAND REELS</h1><div class="subtitle">VIIMNE LOOTUS PEITUB JÄRGMISES KEERUTUSES.</div><div class="rule"></div></section>
 <div class="game-top-tools"><button class="add add-mini" id="add" type="button">+ DEMO KREDIIT</button><div class="top-tools-right"><div class="balance-mini"><span>SALDO</span><strong id="balance">€100.00</strong></div><button class="info-btn info-mini" id="infoBtn" type="button">ⓘ INFO</button></div></div>
 <section class="reel-shell"><div class="bonus-status" id="bonusStatus" hidden></div><div class="win-totals" id="winTotals"><div class="tumble-total" id="tumbleTotal">VARINGU VÕIT €0.00</div><div class="bonus-running-total" id="bonusRunningTotal" hidden><span>BOONUSE JOOKSEV VÕIT</span><strong id="bonusRunningValue">€0.00</strong></div></div><div class="bonus-multiplier-display" id="bonusMultiplierDisplay" hidden><span>KOGUTUD KORDAJAD</span><strong id="bonusMultiplierValue">×0</strong><small>RAKENDUB BOONUSE VÕITUDELE</small></div><div class="board" id="board" aria-label="6 korda 5 mänguväli"></div><div class="hit-win-flash" id="hitWinFlash" aria-live="polite"><small>TABAMUSE VÕIT</small><strong id="hitWinAmount">€0.00</strong></div><div class="wasteland-flash" id="wastelandFlash" aria-live="polite"></div><div class="center-win-result" id="centerWinResult"><small>KOGUVÕIT</small><strong id="centerWinAmount">€0.00</strong></div>
-<div class="reel-controls"><div class="reel-bet"><span>PANUS</span><strong id="bet">€0.20</strong></div><div class="reel-spin-row"><button class="round bet-adjust" id="minus" aria-label="Vähenda panust">−</button><button class="spin reel-spin" id="spin">SPIN <span class="free-spins-badge" id="freeSpinsBadge" hidden>15</span></button><button class="round bet-adjust" id="plus" aria-label="Suurenda panust">+</button></div><div class="reel-auto"><button class="auto" id="auto">↻ AUTO: VÄLJAS</button></div>
+<div class="reel-controls"><div class="reel-bet"><span>PANUS</span><strong id="bet">€0.20</strong></div><div class="reel-spin-row"><button class="round bet-adjust" id="minus" aria-label="Vähenda panust">−</button><button class="spin reel-spin" id="spin">SPIN <span class="free-spins-badge" id="freeSpinsBadge" hidden>15</span></button><button class="round bet-adjust" id="plus" aria-label="Suurenda panust">+</button></div><div class="reel-auto"><button class="auto" id="auto">↻ AUTO: VÄLJAS</button><button class="turbo" id="turbo" aria-pressed="false">⚡ TURBO: VÄLJAS</button></div>
 <div class="bonus-buy-wrap"><button class="bonus-buy" id="buyBonus" type="button">☢ OSTA BOONUS · <span id="bonusBuyPrice">€20.00</span></button><small>15 TASUTA KEERUTUST · 100× PANUS</small></div></div></section>
 <div class="message" id="message" hidden>Vajuta SPIN — mäng kasutab ainult demokrediiti.</div>
 
@@ -261,7 +365,7 @@ const symbols=[
 {id:'aces',file:'aces.webp',name:'ÄSSID',weight:5,pays:[5,20,50]},
 {id:'skull',file:'skull.webp',name:'PEALUU',weight:4,pays:[20,50,100]}
 ];
-let balance=100,bet=.2,last=0,busy=false,auto=false,autoTimer=null,board=[],freeSpins=0,bonusActive=false,bonusMultiplier=0,bonusRoundWin=0;
+let balance=100,bet=.2,last=0,busy=false,auto=false,turbo=false,autoTimer=null,board=[],freeSpins=0,bonusActive=false,bonusMultiplier=0,bonusRoundWin=0;
 const RTP_PAY_SCALE=0.64; // Kalibreeritud 500 000 tasulise keerutuse simulatsiooniga; sisaldab tasuta keerutusi, varinguid ja kordajaid.
 const moneyRound=n=>Math.round((n+Number.EPSILON)*100)/100;
 const $=id=>document.getElementById(id),fmt=n=>'€'+n.toFixed(2);function choose(){if(Math.random()<.02)return {id:'scatter',file:'scatter.webp',name:'SCATTER'};if(Math.random()<.035){let value=2+Math.floor(Math.random()*9);return {id:'multiplier',value,file:`multiplier-${value}x.webp`,name:`${value}X KORDAJA`}}let total=symbols.reduce((a,s)=>a+s.weight,0),r=Math.random()*total;for(let s of symbols){r-=s.weight;if(r<=0)return s}return symbols[0]}
@@ -280,18 +384,18 @@ function updateBonusStatus(){
 function render(dropIndices=[],animateAll=false){const root=$('board');root.innerHTML='';board.forEach((s,i)=>{let d=document.createElement('div');d.className='cell'+(s.id==='multiplier'?' multiplier':'')+(s.id==='scatter'?' scatter':'')+((animateAll||dropIndices.includes(i))?' drop':'');if(animateAll||dropIndices.includes(i))d.style.animationDelay=((i%6)*.075+Math.floor(i/6)*.025)+'s';d.innerHTML=`<img src="./${s.file}" alt="${s.name}">`;root.append(d)});$('balance').textContent=fmt(balance);if($('lastwin'))$('lastwin').textContent=fmt(last);$('bet').textContent=fmt(bet);if($('bonusBuyPrice'))$('bonusBuyPrice').textContent=fmt(bet*100);if($('freepill'))$('freepill').textContent='TASUTA: '+freeSpins;updateBonusStatus()}
 function makeBoard(){board=Array.from({length:30},choose);render()}
 function renderPays(){const root=$('infoPays');if(root){root.innerHTML='';symbols.forEach(sym=>{let d=document.createElement('div');d.className='info-pay';d.innerHTML=`<img src="./${sym.file}" alt="${sym.name}"><div><b>${sym.name}</b><small>8–9: ${fmt(sym.pays[0]*bet/2*RTP_PAY_SCALE)}<br>10–11: ${fmt(sym.pays[1]*bet/2*RTP_PAY_SCALE)}<br>12–30: ${fmt(sym.pays[2]*bet/2*RTP_PAY_SCALE)}</small></div>`;root.append(d)})}if($('scatter4Pay'))$('scatter4Pay').textContent=fmt(6*bet/2);if($('scatter5Pay'))$('scatter5Pay').textContent=fmt(10*bet/2);if($('scatter6Pay'))$('scatter6Pay').textContent=fmt(200*bet/2)}
-function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms))}function gameSleep(ms){return sleep(ms*(turbo?0.48:1))}
 async function showBonusIntro(title='WASTELAND SPINS',subtitle='ELLUJÄÄMINE ALGAB',duration=2300){
  const el=$('bonusIntro');if(!el)return;
  el.querySelector('.bonus-intro-title').textContent=title;
  el.querySelector('.bonus-intro-sub').textContent=subtitle;
  el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
- await sleep(duration);el.classList.remove('show');
+ await gameSleep(duration);el.classList.remove('show');
 }
 function showMultiplier(value){const el=$('wastelandFlash');if(!el)return;el.textContent='×'+value+' KORDAJA';el.classList.remove('show');void el.offsetWidth;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1250)}
 function showTumbleTotal(value){const el=$('tumbleTotal');el.textContent='VARINGU VÕIT '+fmt(value);el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
 function showCellWinLabels(wins){const amount=wins.reduce((sum,w)=>sum+w.s.pays[(w.ids.length>=12)?2:(w.ids.length>=10)?1:0]*(bet/2)*RTP_PAY_SCALE,0);const el=$('hitWinFlash');$('hitWinAmount').textContent=fmt(amount);el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(window.__hitWinTimer);window.__hitWinTimer=setTimeout(()=>el.classList.remove('show'),1050)}
-async function showFinalWin(value){const el=$('centerWinResult');$('centerWinAmount').textContent=fmt(value);el.classList.remove('show');void el.offsetWidth;el.classList.add('show');await sleep(1900);el.classList.remove('show');await sleep(380)} 
+async function showFinalWin(value){const el=$('centerWinResult');$('centerWinAmount').textContent=fmt(value);el.classList.remove('show');void el.offsetWidth;el.classList.add('show');await gameSleep(1900);el.classList.remove('show');await gameSleep(380)} 
 async function animateMultiplierGather(multiplierCells,baseAmount,multiplier){
  const targetEl=$('tumbleTotal');
  const tr=targetEl.getBoundingClientRect();
@@ -316,19 +420,19 @@ async function animateMultiplierGather(multiplierCells,baseAmount,multiplier){
   flyer.classList.add('fly');
   flyer.style.transform=`translate3d(${tx-35}px,${ty-23}px,0) scale(.34)`;
   flyer.style.opacity='.12';
-  await sleep(640);
+  await gameSleep(640);
   flyer.remove();
   collected+=cell.__multiplierValue||1;
   targetEl.textContent='VARINGU VÕIT '+fmt(baseAmount)+'  · KORDAJAD ×'+collected;
   targetEl.classList.remove('bump');void targetEl.offsetWidth;targetEl.classList.add('bump');
-  await sleep(230);
+  await gameSleep(230);
  }
  targetEl.textContent='VARINGU VÕIT '+fmt(baseAmount)+' × '+multiplier+' = '+fmt(baseAmount*multiplier);
  targetEl.classList.remove('bump');void targetEl.offsetWidth;targetEl.classList.add('bump');
- await sleep(850);
+ await gameSleep(1050);
 }
 
-async function spin(){if(busy)return;const isFree=freeSpins>0;if(!isFree&&balance+1e-8<bet){$('message').textContent='Saldo ei ole piisav. Lisa demokrediiti.';auto=false;syncAuto();return}busy=true;$('spin').disabled=true;$('tumbleTotal').hidden=false;$('tumbleTotal').textContent='VARINGU VÕIT €0.00';if(isFree)freeSpins--;else balance-=bet;last=0;render();$('message').textContent=isFree?'TASUTA KEERUTUS…':'SÜMBOLID KUKUVAD…';board=Array.from({length:30},choose);render([],true);await sleep(1550)
+async function spin(){if(busy)return;const isFree=freeSpins>0;if(!isFree&&balance+1e-8<bet){$('message').textContent='Saldo ei ole piisav. Lisa demokrediiti.';auto=false;syncAuto();return}busy=true;$('spin').disabled=true;$('tumbleTotal').hidden=false;$('tumbleTotal').textContent='VARINGU VÕIT €0.00';if(isFree)freeSpins--;else balance-=bet;last=0;render();$('message').textContent=isFree?'TASUTA KEERUTUS…':'SÜMBOLID KUKUVAD…';board=Array.from({length:30},choose);render([],true);await gameSleep(2050)
 let scatterCount=board.filter(s=>s.id==='scatter').length;
 let scatterPay=scatterCount>=6?200:scatterCount===5?10:scatterCount===4?6:0;
 if(!isFree&&scatterCount>=4){
@@ -351,7 +455,7 @@ while(cascades<20){
   showTumbleTotal(baseTotal);
   ids.forEach(i=>$('board').children[i]?.classList.add('win'));
   $('message').textContent=`VÕIT ${fmt(win)} · VARING ${cascades+1}`;
-  await sleep(820);
+  await gameSleep(1080);
   // Eemalda kõik võitnud sümbolid korraga; teised sümbolid jäävad nähtavale ja kukuvad alles järgmises etapis. ning lase igas veerus allesjäänutel alla kukkuda.
   // Kordajad ja scatterid jäävad alles; uued sümbolid täidavad ainult ülemised tühjad kohad.
   const removed=new Set(ids);
@@ -381,7 +485,7 @@ while(cascades<20){
   board=nextBoard;
   render(dropIndices);
   cascades++;
-  await sleep(1150);
+  await gameSleep(1450);
 }
 // Kõik pärast viimast kaskaadi lauale jäänud kordajad liidetakse kokku
 // ning rakendatakse kogu varingu baassummale täpselt üks kord.
@@ -407,7 +511,7 @@ if(baseTotal>0&&multiplierTotal>0){
  $('tumbleTotal').textContent=`${fmt(baseTotal)} × ${multiplier} = ${fmt(multipliedWin)}`;
  $('tumbleTotal').classList.add('bump');
  $('message').textContent=`KOGUTUD KORDAJA ×${multiplier} · VÕIT ${fmt(total)}`;
- await sleep(650);
+ await gameSleep(780);
 }
 last=total;balance=moneyRound(balance+total);
 if(isFree){bonusRoundWin=moneyRound(bonusRoundWin+total)}
@@ -422,6 +526,7 @@ if(isFree&&freeSpins===0){
 $('tumbleTotal').hidden=false;$('tumbleTotal').textContent='VARINGU VÕIT €0.00';busy=false;$('spin').disabled=false;if(auto)autoTimer=setTimeout(spin,1000)}
 function syncAuto(){$('auto').textContent=auto?'↻ AUTO: SEES':'↻ AUTO: VÄLJAS'}
 $('spin').onclick=()=>{if(auto){auto=false;clearTimeout(autoTimer);syncAuto()}spin()};$('minus').onclick=()=>{bet=Math.max(.2,Math.round((bet-.2)*100)/100);render();renderPays()};$('plus').onclick=()=>{bet=Math.min(5,Math.round((bet+.2)*100)/100);render();renderPays()};$('add').onclick=()=>{balance+=50;render();$('message').textContent='Lisatud €50 demokrediiti.'};$('auto').onclick=()=>{auto=!auto;syncAuto();if(auto&&!busy)spin();else clearTimeout(autoTimer)};
+$('turbo').onclick=()=>{turbo=!turbo;document.body.classList.toggle('turbo',turbo);$('turbo').classList.toggle('active',turbo);$('turbo').setAttribute('aria-pressed',String(turbo));$('turbo').textContent=turbo?'⚡ TURBO: SEES':'⚡ TURBO: VÄLJAS'};
 $('buyBonus').onclick=()=>{
  if(busy||bonusActive||freeSpins>0)return;
  const cost=moneyRound(bet*100);
