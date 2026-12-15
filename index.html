@@ -607,7 +607,7 @@ async function loadLeaderboard(){
   if(!response.ok)throw new Error('HTTP '+response.status);
   const rows=await response.json();
   renderLeaderboard(rows);
-  status.textContent=rows.length?'TOP 10 · KÕIKIDE MÄNGIJATE PARIMAD TULEMUSED':'EDATABEL ON TÜHI';
+  status.textContent=rows.length?'TOP 10 · KÕIKIDE MÄNGIJATE PARIMAD TULEMUSED':'EDETABEL ON TÜHI';
  }catch(error){
   console.warn('Edetabeli laadimine ebaõnnestus.',error);
   status.textContent='Edetabeli laadimine ebaõnnestus. Proovi uuesti.';
