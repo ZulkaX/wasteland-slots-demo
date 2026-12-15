@@ -92,14 +92,19 @@ button{font:inherit;color:inherit;cursor:pointer}.page{position:relative;z-index
 .control-panel{padding:9px 14px!important}
 .panel-bottomline{justify-content:space-between}
 @media(max-width:560px){.game-top-tools{margin-bottom:6px}.balance-mini{padding:5px 8px}.balance-mini strong{font-size:15px}.info-mini{padding:6px 9px!important}}
+
+.game-top-tools{width:min(100%,760px);margin:0 auto 9px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top-tools-right{display:flex;align-items:center;justify-content:flex-end;gap:9px}
+.add-mini{padding:8px 13px!important;min-height:34px;border-radius:10px!important;font-size:9px!important;letter-spacing:1px;box-shadow:inset 0 1px #fff8,0 3px 10px #0008}
+@media(max-width:560px){.game-top-tools{margin-bottom:6px}.add-mini{padding:7px 9px!important;font-size:8px!important}.top-tools-right{gap:6px}}
 </style></head>
 <body><main class="page">
 
 <section class="hero"><div class="eyebrow">PÄRAST LANGUST · 2089</div><h1 class="logo">WASTELAND REELS</h1><div class="subtitle">ELLU JÄÄ. KERI. VÕIDA.</div><div class="rule"></div></section>
-<div class="game-top-tools"><div class="balance-mini"><span>SALDO</span><strong id="balance">€100.00</strong></div><button class="info-btn info-mini" id="infoBtn" type="button">ⓘ INFO</button></div>
+<div class="game-top-tools"><button class="add add-mini" id="add" type="button">+ DEMO KREDIIT</button><div class="top-tools-right"><div class="balance-mini"><span>SALDO</span><strong id="balance">€100.00</strong></div><button class="info-btn info-mini" id="infoBtn" type="button">ⓘ INFO</button></div></div>
 <section class="reel-shell"><div class="board" id="board" aria-label="6 korda 5 mänguväli"></div><div class="wasteland-flash" id="wastelandFlash" aria-live="polite"></div><div class="tumble-total" id="tumbleTotal" hidden>VARINGU VÕIT €0.00</div><div class="center-win-result" id="centerWinResult"><small>KOGUVÕIT</small><strong id="centerWinAmount">€0.00</strong></div>
 <div class="reel-controls"><div class="reel-bet"><span>PANUS</span><strong id="bet">€0.20</strong></div><div class="reel-spin-row"><button class="round bet-adjust" id="minus" aria-label="Vähenda panust">−</button><button class="spin reel-spin" id="spin">SPIN</button><button class="round bet-adjust" id="plus" aria-label="Suurenda panust">+</button></div><div class="reel-auto"><button class="auto" id="auto">↻ AUTO: VÄLJAS</button></div></div></section>
-<section class="panel control-panel"><div class="panel-bottomline"><div class="message" id="message">Vajuta SPIN — mäng kasutab ainult demokrediiti.</div><button class="add" id="add">+ DEMO KREDIIT</button></div></section>
+<div class="message" id="message" hidden>Vajuta SPIN — mäng kasutab ainult demokrediiti.</div>
 
 <div class="info-backdrop" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle" hidden>
 <section class="info-window"><button class="info-close" id="infoClose" aria-label="Sulge">×</button>
