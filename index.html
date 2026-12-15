@@ -97,12 +97,20 @@ button{font:inherit;color:inherit;cursor:pointer}.page{position:relative;z-index
 .top-tools-right{display:flex;align-items:center;justify-content:flex-end;gap:9px}
 .add-mini{padding:8px 13px!important;min-height:34px;border-radius:10px!important;font-size:9px!important;letter-spacing:1px;box-shadow:inset 0 1px #fff8,0 3px 10px #0008}
 @media(max-width:560px){.game-top-tools{margin-bottom:6px}.add-mini{padding:7px 9px!important;font-size:8px!important}.top-tools-right{gap:6px}}
+
+/* Varingu summa on mängulaua ülemise servaga integreeritud */
+.reel-shell{display:flex;flex-direction:column;gap:7px}
+.tumble-total{position:relative!important;inset:auto!important;left:auto!important;top:auto!important;transform:none!important;align-self:center;display:flex;align-items:center;justify-content:center;min-width:min(270px,75%);min-height:31px;margin:0 auto 1px;padding:5px 18px;border:1px solid rgba(220,179,103,.72);border-radius:11px 11px 7px 7px;background:linear-gradient(180deg,rgba(56,39,22,.94),rgba(12,13,13,.96));color:#ffe3a0;font:900 12px Arial,sans-serif;letter-spacing:1.4px;text-align:center;box-shadow:inset 0 1px #fff2,0 3px 12px #0008,0 0 14px #d69a4c33;white-space:nowrap;pointer-events:none}
+.tumble-total[hidden]{display:none!important}
+.cell .cell-win-label{bottom:50%;left:50%;transform:translate(-50%,50%) scale(.8);padding:4px 6px;border:1px solid rgba(255,221,151,.95);border-radius:7px;background:linear-gradient(145deg,rgba(45,28,12,.96),rgba(8,10,12,.98));color:#ffe7a7;font:900 clamp(9px,1.3vw,12px) Arial,sans-serif;letter-spacing:.1px;box-shadow:0 0 14px #ffc45a99,0 2px 6px #000c;z-index:9;animation:cellPayoutPop .78s ease-out forwards}
+@keyframes cellPayoutPop{0%{opacity:0;transform:translate(-50%,50%) scale(.55)}18%{opacity:1;transform:translate(-50%,50%) scale(1.12)}55%{opacity:1;transform:translate(-50%,50%) scale(1)}100%{opacity:0;transform:translate(-50%,50%) scale(.82)}}
+@media(max-width:560px){.tumble-total{min-width:65%;font-size:10px;padding:5px 10px}.cell .cell-win-label{font-size:8px;padding:3px 4px}}
 </style></head>
 <body><main class="page">
 
 <section class="hero"><div class="eyebrow">PÄRAST LANGUST · 2089</div><h1 class="logo">WASTELAND REELS</h1><div class="subtitle">ELLU JÄÄ. KERI. VÕIDA.</div><div class="rule"></div></section>
 <div class="game-top-tools"><button class="add add-mini" id="add" type="button">+ DEMO KREDIIT</button><div class="top-tools-right"><div class="balance-mini"><span>SALDO</span><strong id="balance">€100.00</strong></div><button class="info-btn info-mini" id="infoBtn" type="button">ⓘ INFO</button></div></div>
-<section class="reel-shell"><div class="board" id="board" aria-label="6 korda 5 mänguväli"></div><div class="wasteland-flash" id="wastelandFlash" aria-live="polite"></div><div class="tumble-total" id="tumbleTotal" hidden>VARINGU VÕIT €0.00</div><div class="center-win-result" id="centerWinResult"><small>KOGUVÕIT</small><strong id="centerWinAmount">€0.00</strong></div>
+<section class="reel-shell"><div class="tumble-total" id="tumbleTotal" hidden>VARINGU VÕIT €0.00</div><div class="board" id="board" aria-label="6 korda 5 mänguväli"></div><div class="wasteland-flash" id="wastelandFlash" aria-live="polite"></div><div class="center-win-result" id="centerWinResult"><small>KOGUVÕIT</small><strong id="centerWinAmount">€0.00</strong></div>
 <div class="reel-controls"><div class="reel-bet"><span>PANUS</span><strong id="bet">€0.20</strong></div><div class="reel-spin-row"><button class="round bet-adjust" id="minus" aria-label="Vähenda panust">−</button><button class="spin reel-spin" id="spin">SPIN</button><button class="round bet-adjust" id="plus" aria-label="Suurenda panust">+</button></div><div class="reel-auto"><button class="auto" id="auto">↻ AUTO: VÄLJAS</button></div></div></section>
 <div class="message" id="message" hidden>Vajuta SPIN — mäng kasutab ainult demokrediiti.</div>
 
@@ -139,7 +147,7 @@ function renderPays(){const root=$('infoPays');if(root){root.innerHTML='';symbol
 function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
 function showMultiplier(value){const el=$('wastelandFlash');if(!el)return;el.textContent='×'+value+' KORDAJA';el.classList.remove('show');void el.offsetWidth;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1250)}
 function showTumbleTotal(value){const el=$('tumbleTotal');el.hidden=false;el.textContent='VARINGU VÕIT '+fmt(value);el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
-function showCellWinLabels(wins){const root=$('board');wins.forEach(w=>{const amount=w.s.pays[(w.ids.length>=12)?2:(w.ids.length>=10)?1:0]*(bet/2);const first=w.ids[0];const cell=root.children[first];if(cell){const tag=document.createElement('span');tag.className='cell-win-label';tag.textContent=fmt(amount);cell.append(tag)}})}
+function showCellWinLabels(wins){const root=$('board');wins.forEach(w=>{const amount=w.s.pays[(w.ids.length>=12)?2:(w.ids.length>=10)?1:0]*(bet/2);w.ids.forEach(index=>{const cell=root.children[index];if(cell){const tag=document.createElement('span');tag.className='cell-win-label';tag.textContent='+'+fmt(amount);tag.setAttribute('aria-label','Sümbolikombinatsiooni võit '+fmt(amount));cell.append(tag)}})})}
 async function showFinalWin(value){const el=$('centerWinResult');$('centerWinAmount').textContent=fmt(value);el.classList.remove('show');void el.offsetWidth;el.classList.add('show');await sleep(1900);el.classList.remove('show');await sleep(380)} 
 async function animateMultiplierGather(multiplierCells,baseAmount,multiplier){const targetEl=$('tumbleTotal');targetEl.hidden=false;const tr=targetEl.getBoundingClientRect();const tx=tr.left+tr.width/2,ty=tr.top+tr.height/2;for(const cell of multiplierCells){const img=cell.querySelector('img');if(!img)continue;const r=img.getBoundingClientRect();const flyer=document.createElement('img');flyer.src=img.src;flyer.className='multiplier-flyer';flyer.style.width=Math.max(52,r.width*.85)+'px';flyer.style.height=Math.max(34,r.height*.85)+'px';flyer.style.transform=`translate(${r.left}px,${r.top}px)`;document.body.append(flyer);await new Promise(resolve=>requestAnimationFrame(resolve));flyer.style.transform=`translate(${tx-35}px,${ty-23}px) scale(.38)`;flyer.style.opacity='.15';await sleep(180);flyer.remove()}targetEl.textContent='VARINGU VÕIT '+fmt(baseAmount)+'  ×'+multiplier;targetEl.classList.remove('bump');void targetEl.offsetWidth;targetEl.classList.add('bump')}
 
@@ -155,6 +163,8 @@ while(cascades<20){
   let ids=[...new Set(wins.flatMap(w=>w.ids))].sort((a,b)=>a-b);
   let win=wins.reduce((a,w)=>a+w.s.pays[(w.ids.length>=12)?2:(w.ids.length>=10)?1:0]*(bet/2),0);
   baseTotal+=win;
+  showCellWinLabels(wins);
+  showTumbleTotal(baseTotal);
   ids.forEach(i=>$('board').children[i]?.classList.add('win'));
   $('message').textContent=`VÕIT ${fmt(win)} · VARING ${cascades+1}`;
   await sleep(820);
