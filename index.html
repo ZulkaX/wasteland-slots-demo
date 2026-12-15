@@ -419,12 +419,15 @@ async function animateDropSequence(origins){
    {opacity:1,transform:'translate3d(0,0,0) scale(1)',offset:1}
   ],{
    duration,
+   // Kukkumise laine liigub veerust veergu vasakult paremale.
+   // Väike rea-nihe väldib seda, et terve mänguväli näiks ühe jäiga plokina.
+   delay:(index%6)*72+targetRow*12,
    easing:'cubic-bezier(.16,.68,.22,1)',
    fill:'both'
   });
   return {cell,animation};
  });
- // Kõik veerud kukuvad üheaegselt ja loomuliku kiirenduse/aeglustusega.
+ // Veerud kukuvad järjest vasakult paremale; sama veeru sümbolid liiguvad peaaegu koos.
  await Promise.all(animations.map(({animation})=>animation.finished.catch(()=>{})));
  animations.forEach(({cell,animation})=>{
   cell.classList.remove('drop-pending');
