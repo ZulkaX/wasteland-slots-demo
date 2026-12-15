@@ -485,7 +485,7 @@ async function animateMultiplierGather(multiplierCells,baseAmount,multiplier){
  await gameSleep(1050);
 }
 
-async function spin(){if(busy)return;const isFree=freeSpins>0;if(!isFree&&balance+1e-8<bet){$('message').textContent='Saldo ei ole piisav. Lisa demokrediiti.';auto=false;syncAuto();return}busy=true;$('spin').disabled=true;$('tumbleTotal').hidden=false;$('tumbleTotal').textContent='VARINGU VÕIT €0.00';if(isFree)freeSpins--;else balance-=bet;last=0;render();$('message').textContent=isFree?'TASUTA KEERUTUS…':'SÜMBOLID KUKUVAD…';board=Array.from({length:30},choose);render();await animateDropSequence(board.map((s,i)=>({index:i,fromRow:Math.floor(i/6)-5})))
+async function spin(){if(busy)return;if(autoTimer){clearTimeout(autoTimer);autoTimer=null;}const isFree=freeSpins>0;if(!isFree&&balance+1e-8<bet){$('message').textContent='Saldo ei ole piisav. Lisa demokrediiti.';auto=false;syncAuto();return}busy=true;$('spin').disabled=true;$('tumbleTotal').hidden=false;$('tumbleTotal').textContent='VARINGU VÕIT €0.00';if(isFree)freeSpins--;else balance-=bet;last=0;render();$('message').textContent=isFree?'TASUTA KEERUTUS…':'SÜMBOLID KUKUVAD…';board=Array.from({length:30},choose);render();await animateDropSequence(board.map((s,i)=>({index:i,fromRow:Math.floor(i/6)-5})))
 let scatterCount=board.filter(s=>s.id==='scatter').length;
 let scatterPay=scatterCount>=6?200:scatterCount===5?10:scatterCount===4?6:0;
 if(!isFree&&scatterCount>=4){
@@ -577,7 +577,14 @@ if(isFree&&freeSpins===0){
  await showFinalWin(bonusRoundWin,'BOONUS LÕPPENUD · VÕITSID',3200);
  bonusActive=false;bonusMultiplier=0;bonusRoundWin=0;updateBonusStatus();
 }
-$('tumbleTotal').hidden=false;$('tumbleTotal').textContent='VARINGU VÕIT €0.00';busy=false;$('spin').disabled=false;if(auto)autoTimer=setTimeout(spin,1000)}
+$('tumbleTotal').hidden=false;$('tumbleTotal').textContent='VARINGU VÕIT €0.00';busy=false;$('spin').disabled=false;
+const bonusContinues=bonusActive&&freeSpins>0;
+if(bonusContinues||auto){
+ if(autoTimer)clearTimeout(autoTimer);
+ const nextDelay=bonusContinues?1900:1000;
+ autoTimer=setTimeout(()=>{autoTimer=null;spin()},nextDelay);
+}
+}
 function syncAuto(){$('auto').textContent=auto?'↻ AUTO: SEES':'↻ AUTO: VÄLJAS'}
 $('spin').onclick=()=>{if(auto){auto=false;clearTimeout(autoTimer);syncAuto()}spin()};
 $('minus').onclick=()=>{if(bonusActive||freeSpins>0)return;bet=Math.max(.2,Math.round((bet-.2)*100)/100);render();renderPays()};
