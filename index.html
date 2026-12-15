@@ -749,6 +749,77 @@ body.turbo .reel-shell,body.turbo #board{width:100%;max-width:100%;transform:non
  padding-left:5px!important;
  padding-right:5px!important;
 }
+</style><style>
+/* Kergelt kompaktsem telefonivaade: mängulaud ja kõik juhtnupud mahuvad paremini ühele ekraanile. */
+@media(max-width:560px){
+ .page{
+  gap:8px!important;
+  padding:7px 9px max(8px,env(safe-area-inset-bottom))!important;
+ }
+ .hero{padding:1px 0 0!important}
+ .hero .logo{font-size:clamp(29px,7.2vw,40px)!important;margin:3px 0 0!important}
+ .hero .eyebrow{font-size:8px!important;letter-spacing:3px!important}
+ .hero .subtitle{font-size:8px!important;letter-spacing:2px!important;margin-top:5px!important}
+ .hero .rule{margin-top:8px!important}
+ .game-top-tools{margin:0 auto 3px!important}
+ .balance-mini{padding:4px 8px!important}
+ .balance-mini strong{font-size:15px!important}
+ .add-mini{padding:6px 8px!important}
+ .info-mini{min-height:29px!important;padding:5px 8px!important}
+ .reel-shell{padding:6px!important;gap:5px!important;border-radius:19px!important}
+ .reel-shell:before{inset:3px!important;border-radius:15px!important}
+ .win-totals{gap:4px!important}
+ .win-totals .tumble-total{min-height:26px!important;margin-bottom:0!important;padding:4px 5px!important;font-size:8px!important}
+ .bonus-running-total{padding:3px 4px!important}
+ .board{
+  min-height:0!important;
+  gap:4px!important;
+  padding:4px!important;
+  align-content:start!important;
+ }
+ .cell{aspect-ratio:.88!important;border-radius:7px!important}
+ .reel-controls{
+  margin:5px 2px 1px!important;
+  padding:6px 7px 5px!important;
+ }
+ .reel-bet{gap:7px!important;margin-bottom:5px!important}
+ .reel-bet span{font-size:8px!important}
+ .reel-bet strong{font-size:17px!important}
+ .reel-spin-row{
+  grid-template-columns:42px minmax(0,1fr) 42px!important;
+  gap:8px!important;
+ }
+ .reel-spin{
+  height:55px!important;
+  font-size:21px!important;
+  letter-spacing:1.5px!important;
+ }
+ .reel-spin.bonus-count{font-size:clamp(12px,3.8vw,15px)!important}
+ .bet-adjust{width:39px!important;height:39px!important;font-size:21px!important}
+ .reel-auto{gap:6px!important;margin-top:6px!important}
+ .reel-auto .auto,.reel-auto .turbo{
+  padding:9px 8px!important;
+  font-size:9px!important;
+  letter-spacing:1px!important;
+ }
+ .bonus-buy-wrap{gap:2px!important;margin:6px auto 0!important}
+ .bonus-buy{padding:8px 12px!important;font-size:10px!important}
+ .bonus-buy-wrap small{font-size:7px!important}
+ .bonus-multiplier-display{margin:4px auto 6px!important;padding:5px 10px 6px!important}
+ .bonus-multiplier-display strong{font-size:30px!important}
+ .foot{padding-top:0!important;font-size:8px!important}
+}
+@media(max-width:560px) and (max-height:760px){
+ .page{gap:6px!important;padding-top:5px!important}
+ .hero .logo{font-size:clamp(27px,6.8vw,36px)!important}
+ .hero .subtitle{margin-top:3px!important}
+ .hero .rule{margin-top:6px!important}
+ .board{gap:3px!important;padding:3px!important}
+ .cell{aspect-ratio:.94!important}
+ .reel-spin{height:50px!important}
+ .reel-controls{padding-top:5px!important;padding-bottom:4px!important}
+ .bonus-buy-wrap{margin-top:4px!important}
+}
 </style></body></html>
 
 
