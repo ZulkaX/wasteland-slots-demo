@@ -153,7 +153,6 @@ button{font:inherit;color:inherit;cursor:pointer}.page{position:relative;z-index
 <div class="pay-grid" id="infoPays"></div>
 <div class="scatter-rule"><img src="./scatter.webp" alt="Scatter"><div><b>SCATTER</b><br>4 Scatterit: 15 tasuta keerutust + <b id="scatter4Pay">€0.60</b>; 5 Scatterit: <b id="scatter5Pay">€1.00</b>; 6 või rohkem: <b id="scatter6Pay">€20.00</b>. Summad muutuvad vastavalt panusele.</div></div>
 <div class="mult-rule"><b>KORDAJAD 2×–10×</b><p>Kordajad võivad kaskaadide ajal mängulauale kukkuda. Need jäävad varingu lõpuni alles. Varingu lõpus liidetakse kõik lauale jäänud kordajad kokku ja korrutatakse nendega kogu varingu baassumma.</p></div>
-<p class="info-note">Väljamaksed on näidatud 2 € panuse korral. Teiste panuste puhul muutuvad summad võrdeliselt panusega. Tegemist on virtuaalse demomänguga: pärisraha ei kasutata.</p>
 </section></div>
 
 <footer class="foot">WASTELAND REELS · MITTE-PÄRISRAHA MÄNGUDEMO</footer>
@@ -172,6 +171,7 @@ const symbols=[
 ];
 let balance=100,bet=.2,last=0,busy=false,auto=false,autoTimer=null,board=[],freeSpins=0;
 const RTP_PAY_SCALE=0.29986; // Kalibreeritud 500 000 tasulise keerutuse simulatsiooniga; sisaldab tasuta keerutusi, varinguid ja kordajaid.
+const moneyRound=n=>Math.round((n+Number.EPSILON)*100)/100;
 const $=id=>document.getElementById(id),fmt=n=>'€'+n.toFixed(2);function choose(){if(Math.random()<.035)return {id:'scatter',file:'scatter.webp',name:'SCATTER'};if(Math.random()<.035){let value=2+Math.floor(Math.random()*9);return {id:'multiplier',value,file:`multiplier-${value}x.webp`,name:`${value}X KORDAJA`}}let total=symbols.reduce((a,s)=>a+s.weight,0),r=Math.random()*total;for(let s of symbols){r-=s.weight;if(r<=0)return s}return symbols[0]}
 function render(dropIndices=[],animateAll=false){const root=$('board');root.innerHTML='';board.forEach((s,i)=>{let d=document.createElement('div');d.className=(s.id==='multiplier'?'cell multiplier':'cell')+((animateAll||dropIndices.includes(i))?' drop':'');if(animateAll||dropIndices.includes(i))d.style.animationDelay=((i%6)*.075+Math.floor(i/6)*.025)+'s';d.innerHTML=`<img src="./${s.file}" alt="${s.name}">`;root.append(d)});$('balance').textContent=fmt(balance);if($('lastwin'))$('lastwin').textContent=fmt(last);$('bet').textContent=fmt(bet);if($('freepill'))$('freepill').textContent='TASUTA: '+freeSpins}
 function makeBoard(){board=Array.from({length:30},choose);render()}
@@ -227,8 +227,8 @@ while(cascades<20){
   symbols.forEach(s=>{let ids=[];board.forEach((v,i)=>{if(v.id===s.id)ids.push(i)});if(ids.length>=8)wins.push({s,ids})});
   if(!wins.length)break;
   let ids=[...new Set(wins.flatMap(w=>w.ids))].sort((a,b)=>a-b);
-  let win=wins.reduce((a,w)=>a+w.s.pays[(w.ids.length>=12)?2:(w.ids.length>=10)?1:0]*(bet/2)*RTP_PAY_SCALE,0);
-  baseTotal+=win;
+  let win=moneyRound(wins.reduce((a,w)=>a+w.s.pays[(w.ids.length>=12)?2:(w.ids.length>=10)?1:0]*(bet/2)*RTP_PAY_SCALE,0));
+  baseTotal=moneyRound(baseTotal+win);
   showCellWinLabels(wins);
   showTumbleTotal(baseTotal);
   ids.forEach(i=>$('board').children[i]?.classList.add('win'));
@@ -270,7 +270,7 @@ while(cascades<20){
 let finalMultipliers=board.filter(s=>s.id==='multiplier');
 let multiplierTotal=finalMultipliers.reduce((sum,s)=>sum+s.value,0);
 let multiplier=multiplierTotal>0?multiplierTotal:1;
-let total=baseTotal*multiplier+(scatterPay*(bet/2));
+let total=moneyRound(baseTotal*multiplier+moneyRound(scatterPay*(bet/2)));
 if(baseTotal>0 && multiplierTotal>0){
   const multiplierCells=finalMultipliers.map(v=>{const cell=$('board').children[board.indexOf(v)];if(cell)cell.__multiplierValue=v.value;return cell}).filter(Boolean);
   await animateMultiplierGather(multiplierCells,baseTotal,multiplier);
