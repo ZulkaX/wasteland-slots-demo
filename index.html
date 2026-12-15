@@ -338,10 +338,13 @@ body.turbo .tumble-total.bump{animation-duration:.22s!important}
 .leaderboard-rank{width:42px;text-align:center;color:#e7c98d;font-weight:900}
 .leaderboard-player strong{display:block;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f1d99e;font-size:12px}
 .leaderboard-player small{display:block;margin-top:3px;color:#b6a487;font-size:8px;letter-spacing:.5px}
-.leaderboard-win{text-align:right;white-space:nowrap;color:#ffe3a0;font-weight:900;font-size:13px}
+.leaderboard-win{text-align:right;white-space:nowrap;color:#ffe3a0}
+.leaderboard-multiplier{display:block;color:#ffe3a0;font:900 15px Arial,sans-serif;text-shadow:0 0 9px #d99439}
+.leaderboard-amount{display:block;margin-top:3px;color:#f1d99e;font:800 12px Arial,sans-serif}
+.leaderboard-base-bet{display:block;margin-top:3px;color:#b6a487;font:700 8px Arial,sans-serif;letter-spacing:.4px}
 .leaderboard-empty{text-align:center;color:#c5b28f;font-size:11px}
 .leaderboard-note{margin:11px 3px 0;color:#9e927c;font:9px/1.5 Arial,sans-serif;text-align:center}
-@media(max-width:430px){.leaderboard-top-btn{padding:7px 7px!important;font-size:8px!important}.leaderboard-window{padding:19px 9px 12px}.leaderboard-table td{padding:7px 4px}.leaderboard-player strong{max-width:165px;font-size:10px}.leaderboard-win{font-size:11px}}
+@media(max-width:430px){.leaderboard-top-btn{padding:7px 7px!important;font-size:8px!important}.leaderboard-window{padding:19px 9px 12px}.leaderboard-table td{padding:7px 4px}.leaderboard-player strong{max-width:165px;font-size:10px}.leaderboard-multiplier{font-size:13px}.leaderboard-amount{font-size:10px}.leaderboard-base-bet{font-size:7px}}
 </style>
 </head>
 <body><div class="player-setup-backdrop" id="playerSetup" hidden>
@@ -389,7 +392,7 @@ body.turbo .tumble-total.bump{animation-duration:.22s!important}
  <p class="leaderboard-lead">WASTELAND REELS · SUURIMAD DEMOVÕIDUD</p>
  <div class="leaderboard-status" id="leaderboardStatus" aria-live="polite">Laen edetabelit…</div>
  <table class="leaderboard-table">
-  <thead><tr><th>KOHT</th><th>MÄNGIJA / TULEMUS</th><th>VÕIT</th></tr></thead>
+  <thead><tr><th>KOHT</th><th>MÄNGIJA / TULEMUS</th><th>KORDAJA · VÕIT</th></tr></thead>
   <tbody id="leaderboardRows"></tbody>
  </table>
  <p class="leaderboard-note">Tulemused põhinevad brauseris töötaval demomängul. Hüüdnimesid ja võite ei ole serveris mänguvooru põhjal verifitseeritud.</p>
@@ -409,10 +412,10 @@ const symbols=[
 {id:'aces',file:'aces.webp',name:'ÄSSID',weight:5,pays:[5,20,50]},
 {id:'skull',file:'skull.webp',name:'PEALUU',weight:4,pays:[20,50,100]}
 ];
-let balance=100,bet=.2,last=0,busy=false,auto=false,turbo=false,autoTimer=null,board=[],freeSpins=0,bonusActive=false,bonusMultiplier=0,bonusRoundWin=0,playerNickname='';
+let balance=100,bet=.2,last=0,busy=false,auto=false,turbo=false,autoTimer=null,board=[],freeSpins=0,bonusActive=false,bonusMultiplier=0,bonusRoundWin=0,bonusBaseBet=0,playerNickname='';
 const PLAYER_SAVE_KEY='wasteland-reels-player-v1';
-function loadPlayerProgress(){try{const saved=JSON.parse(localStorage.getItem(PLAYER_SAVE_KEY)||'null');if(saved&&typeof saved.nickname==='string'&&saved.nickname.trim()){playerNickname=saved.nickname.slice(0,18);if(Number.isFinite(saved.balance))balance=Math.max(0,Math.min(100000000,saved.balance));if(Number.isFinite(saved.bet))bet=Math.max(.2,Math.min(5,Math.round(saved.bet*100)/100));if(Number.isFinite(saved.freeSpins))freeSpins=Math.max(0,Math.min(1000,Math.floor(saved.freeSpins)));bonusActive=saved.bonusActive===true&&freeSpins>0;if(Number.isFinite(saved.bonusMultiplier))bonusMultiplier=Math.max(0,Math.min(100000,Math.floor(saved.bonusMultiplier)));if(Number.isFinite(saved.bonusRoundWin))bonusRoundWin=Math.max(0,Math.min(100000000,saved.bonusRoundWin));if(Number.isFinite(saved.last))last=Math.max(0,Math.min(100000000,saved.last));}}catch(error){console.warn('Mängija salvestuse laadimine ebaõnnestus.',error)}}
-function savePlayerProgress(){if(!playerNickname||busy)return;try{localStorage.setItem(PLAYER_SAVE_KEY,JSON.stringify({nickname:playerNickname,balance,bet,freeSpins,bonusActive,bonusMultiplier,bonusRoundWin,last,updatedAt:Date.now()}))}catch(error){console.warn('Mängija salvestamine ebaõnnestus.',error)}}
+function loadPlayerProgress(){try{const saved=JSON.parse(localStorage.getItem(PLAYER_SAVE_KEY)||'null');if(saved&&typeof saved.nickname==='string'&&saved.nickname.trim()){playerNickname=saved.nickname.slice(0,18);if(Number.isFinite(saved.balance))balance=Math.max(0,Math.min(100000000,saved.balance));if(Number.isFinite(saved.bet))bet=Math.max(.2,Math.min(5,Math.round(saved.bet*100)/100));if(Number.isFinite(saved.freeSpins))freeSpins=Math.max(0,Math.min(1000,Math.floor(saved.freeSpins)));bonusActive=saved.bonusActive===true&&freeSpins>0;if(Number.isFinite(saved.bonusMultiplier))bonusMultiplier=Math.max(0,Math.min(100000,Math.floor(saved.bonusMultiplier)));if(Number.isFinite(saved.bonusRoundWin))bonusRoundWin=Math.max(0,Math.min(100000000,saved.bonusRoundWin));if(Number.isFinite(saved.bonusBaseBet))bonusBaseBet=Math.max(0,Math.min(5,saved.bonusBaseBet));if(Number.isFinite(saved.last))last=Math.max(0,Math.min(100000000,saved.last));}}catch(error){console.warn('Mängija salvestuse laadimine ebaõnnestus.',error)}}
+function savePlayerProgress(){if(!playerNickname||busy)return;try{localStorage.setItem(PLAYER_SAVE_KEY,JSON.stringify({nickname:playerNickname,balance,bet,freeSpins,bonusActive,bonusMultiplier,bonusRoundWin,bonusBaseBet,last,updatedAt:Date.now()}))}catch(error){console.warn('Mängija salvestamine ebaõnnestus.',error)}}
 function updatePlayerNameTag(){const tag=$('playerNameTag'),value=$('playerNameValue');if(tag&&value){tag.hidden=!playerNickname;value.textContent=playerNickname;}}
 function finishPlayerSetup(){const input=$('nicknameInput'),error=$('nicknameError');const name=(input?.value||'').trim().replace(/\\s+/g,' ').slice(0,18);if(name.length<2){if(error)error.textContent='Hüüdnimi peab olema vähemalt 2 tähemärki.';input?.focus();return}playerNickname=name;savePlayerProgress();updatePlayerNameTag();$('playerSetup').hidden=true;if(error)error.textContent='';}
 function initializePlayerSetup(){updatePlayerNameTag();if(!playerNickname){$('playerSetup').hidden=false;setTimeout(()=> $('nicknameInput')?.focus(),80)}}
@@ -561,13 +564,13 @@ const SUPABASE_URL='https://ksnrukkkxedekwxaxdmk.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_wc7U_7spoy9ny_aQPaKa8g_PRbT_gUT';
 const LEADERBOARD_ENDPOINT=SUPABASE_URL+'/rest/v1/leaderboard_scores';
 
-async function submitLeaderboardScore(amount,type='spin'){
+async function submitLeaderboardScore(amount,type='spin',baseBet=bet){
  if(!playerNickname||!Number.isFinite(amount)||amount<=0)return;
  try{
   const response=await fetch(LEADERBOARD_ENDPOINT,{
    method:'POST',
    headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
-   body:JSON.stringify({nickname:playerNickname,win_amount:moneyRound(amount),win_type:type})
+   body:JSON.stringify({nickname:playerNickname,win_amount:moneyRound(amount),base_bet:moneyRound(baseBet),win_type:type})
   });
   if(!response.ok)throw new Error('HTTP '+response.status+' '+(await response.text()).slice(0,180));
  }catch(error){console.warn('Edetabeli tulemuse salvestamine ebaõnnestus.',error)}
@@ -591,7 +594,13 @@ function renderLeaderboard(rows){
   const dateText=Number.isNaN(date.getTime())?'':date.toLocaleDateString('et-EE',{day:'2-digit',month:'2-digit',year:'numeric'});
   details.textContent=(item.win_type==='bonus'?'BOONUSVOOR':'KEERUTUS')+(dateText?' · '+dateText:'');
   player.append(name,details);
-  const win=document.createElement('td');win.className='leaderboard-win';win.textContent=fmt(Number(item.win_amount)||0);
+  const win=document.createElement('td');win.className='leaderboard-win';
+  const multiplier=document.createElement('strong');multiplier.className='leaderboard-multiplier';
+  const ratio=Number(item.win_multiplier);
+  multiplier.textContent=Number.isFinite(ratio)&&ratio>0?(Number.isInteger(ratio)?ratio.toLocaleString('et-EE')+'×':ratio.toFixed(2).replace('.',',')+'×'):'—';
+  const amount=document.createElement('span');amount.className='leaderboard-amount';amount.textContent=fmt(Number(item.win_amount)||0);
+  const betLabel=document.createElement('small');betLabel.className='leaderboard-base-bet';betLabel.textContent=Number(item.base_bet)>0?'PANUS '+fmt(Number(item.base_bet)):'VANA KIRJE';
+  win.append(multiplier,amount,betLabel);
   row.append(rank,player,win);body.append(row);
  });
 }
@@ -601,7 +610,7 @@ async function loadLeaderboard(){
  status.textContent='Laen edetabelit…';
  $('leaderboardRows').innerHTML='';
  try{
-  const response=await fetch(LEADERBOARD_ENDPOINT+'?select=nickname,win_amount,win_type,created_at&order=win_amount.desc,created_at.asc&limit=10',{
+  const response=await fetch(LEADERBOARD_ENDPOINT+'?select=nickname,win_amount,base_bet,win_multiplier,win_type,created_at&order=win_multiplier.desc.nullslast,win_amount.desc,created_at.asc&limit=10',{
    headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Accept:'application/json'}
   });
   if(!response.ok)throw new Error('HTTP '+response.status);
@@ -618,7 +627,7 @@ async function spin(){if(busy)return;if(autoTimer){clearTimeout(autoTimer);autoT
 let scatterCount=board.filter(s=>s.id==='scatter').length;
 let scatterPay=scatterCount>=6?200:scatterCount===5?10:scatterCount===4?6:0;
 if(!isFree&&scatterCount>=4){
- bonusActive=true;bonusMultiplier=0;bonusRoundWin=0;freeSpins+=15;
+ bonusActive=true;bonusMultiplier=0;bonusRoundWin=0;bonusBaseBet=bet;freeSpins+=15;
  $('message').textContent='SCATTER! BOONUSVOOR: 15 TASUTA KEERUTUST';render();await showBonusIntro('WASTELAND SPINS','15 TASUTA KEERUTUST',2300,true);
 }else if(isFree&&scatterCount>=3){
  freeSpins+=5;$('message').textContent='BOONUSE KORDUSKÄIVITUS! +5 TASUTA KEERUTUST';render();await showBonusIntro('+5 SPINNI!','BOONUS PIKENEB',2200);
@@ -700,12 +709,12 @@ last=total;balance=moneyRound(balance+total);
 if(isFree){bonusRoundWin=moneyRound(bonusRoundWin+total)}
 render();
 $('message').textContent=total?`KOKKUVÕIT ${fmt(total)} · ${cascades} KUKKUMIST · ×${multiplier}`:(scatterCount>=4?'Tasuta keerutused lisatud!':'Seekord võitu ei tulnud. Järgmine keerutus on sinu!');
-if(!isFree&&total>0){void submitLeaderboardScore(total,'spin');await showFinalWin(total)}
+if(!isFree&&total>0){void submitLeaderboardScore(total,'spin',bet);await showFinalWin(total)}
 if(isFree&&freeSpins===0){
  $('message').textContent=`BOONUSVOOR LÄBI · KOGUVÕIT ${fmt(bonusRoundWin)} · KORDAJA ×${bonusMultiplier}`;
  await showFinalWin(bonusRoundWin,'BOONUS LÕPPENUD · VÕITSID',3200);
- void submitLeaderboardScore(bonusRoundWin,'bonus');
- bonusActive=false;bonusMultiplier=0;bonusRoundWin=0;updateBonusStatus();
+ void submitLeaderboardScore(bonusRoundWin,'bonus',bonusBaseBet);
+ bonusActive=false;bonusMultiplier=0;bonusRoundWin=0;bonusBaseBet=0;updateBonusStatus();
 }
 $('tumbleTotal').hidden=false;$('tumbleTotal').textContent='VARINGU VÕIT €0.00';busy=false;$('spin').disabled=false;
 savePlayerProgress();
@@ -738,7 +747,7 @@ $('buyConfirmAccept').onclick=async()=>{
  if(balance+1e-8<cost){closeBuyConfirm();$('message').textContent='Saldo ei ole piisav boonuse ostmiseks.';return}
  closeBuyConfirm();
  balance=moneyRound(balance-cost);
- bonusActive=true;bonusMultiplier=0;bonusRoundWin=0;freeSpins=15;
+ bonusActive=true;bonusMultiplier=0;bonusRoundWin=0;bonusBaseBet=bet;freeSpins=15;
  $('message').textContent='BOONUS OSTETUD! 15 TASUTA KEERUTUST';
  render();
  await showBonusIntro('WASTELAND SPINS','15 TASUTA KEERUTUST',2300,true);
