@@ -119,10 +119,27 @@ button{font:inherit;color:inherit;cursor:pointer}.page{position:relative;z-index
 .multiplier-flyer{position:fixed;z-index:1200;left:0;top:0;width:74px;height:48px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 0 12px #ffad43);transition:transform .64s cubic-bezier(.18,.78,.22,1),opacity .64s ease}
 .tumble-total.bump{animation:tumbleImpact .42s ease-out}
 @keyframes tumbleImpact{0%{filter:brightness(1);transform:scale(1)}35%{filter:brightness(1.75);transform:scale(1.09);box-shadow:0 0 26px #ffc45a}100%{filter:brightness(1);transform:scale(1)}}
+
+/* Messingist ja roostes metallist SPIN-nupp */
+.spin,.reel-spin{
+  border:2px solid #d5ad68!important;
+  background:linear-gradient(180deg,#f0d79d 0%,#c18a43 46%,#75451f 100%)!important;
+  color:#24170d!important;
+  text-shadow:0 1px 0 rgba(255,244,211,.7),0 2px 3px rgba(0,0,0,.45)!important;
+  box-shadow:inset 0 2px 3px rgba(255,247,218,.75),inset 0 -4px 7px rgba(53,28,10,.5),0 0 0 3px rgba(112,72,33,.35),0 0 20px rgba(205,145,65,.4),0 5px 12px rgba(0,0,0,.65)!important;
+}
+.spin:hover:not(:disabled),.reel-spin:hover:not(:disabled){
+  filter:brightness(1.12) saturate(1.05);
+  box-shadow:inset 0 2px 4px rgba(255,247,218,.85),inset 0 -4px 7px rgba(53,28,10,.45),0 0 0 3px rgba(112,72,33,.4),0 0 27px rgba(226,166,83,.62),0 5px 12px rgba(0,0,0,.65)!important;
+}
+.spin:active:not(:disabled),.reel-spin:active:not(:disabled){transform:translateY(2px) scale(.985)}
+.spin:disabled,.reel-spin:disabled{opacity:.55;filter:grayscale(.45)}
+.hero .eyebrow{color:#c7ae7d;letter-spacing:3px;font-size:9px;font-weight:800;text-shadow:0 2px 5px #000}
+.hero .subtitle{color:#d5c39c;letter-spacing:2.5px;font-size:9px;font-weight:800;text-shadow:0 2px 5px #000}
 </style></head>
 <body><main class="page">
 
-<section class="hero"><div class="eyebrow">PÄRAST LANGUST · 2089</div><h1 class="logo">WASTELAND REELS</h1><div class="subtitle">ELLU JÄÄ. KERI. VÕIDA.</div><div class="rule"></div></section>
+<section class="hero"><div class="eyebrow">TÜHERMAA · AASTA 2089</div><h1 class="logo">WASTELAND REELS</h1><div class="subtitle">VIIMNE LOOTUS PEITUB JÄRGMISES KEERUTUSES.</div><div class="rule"></div></section>
 <div class="game-top-tools"><button class="add add-mini" id="add" type="button">+ DEMO KREDIIT</button><div class="top-tools-right"><div class="balance-mini"><span>SALDO</span><strong id="balance">€100.00</strong></div><button class="info-btn info-mini" id="infoBtn" type="button">ⓘ INFO</button></div></div>
 <section class="reel-shell"><div class="tumble-total" id="tumbleTotal">VARINGU VÕIT €0.00</div><div class="board" id="board" aria-label="6 korda 5 mänguväli"></div><div class="hit-win-flash" id="hitWinFlash" aria-live="polite"><small>TABAMUSE VÕIT</small><strong id="hitWinAmount">€0.00</strong></div><div class="wasteland-flash" id="wastelandFlash" aria-live="polite"></div><div class="center-win-result" id="centerWinResult"><small>KOGUVÕIT</small><strong id="centerWinAmount">€0.00</strong></div>
 <div class="reel-controls"><div class="reel-bet"><span>PANUS</span><strong id="bet">€0.20</strong></div><div class="reel-spin-row"><button class="round bet-adjust" id="minus" aria-label="Vähenda panust">−</button><button class="spin reel-spin" id="spin">SPIN</button><button class="round bet-adjust" id="plus" aria-label="Suurenda panust">+</button></div><div class="reel-auto"><button class="auto" id="auto">↻ AUTO: VÄLJAS</button></div></div></section>
@@ -154,14 +171,15 @@ const symbols=[
 {id:'crystal',file:'crystal.webp',name:'KRISTALL',weight:4,pays:[20,50,100]}
 ];
 let balance=100,bet=.2,last=0,busy=false,auto=false,autoTimer=null,board=[],freeSpins=0;
+const RTP_PAY_SCALE=0.29986; // Kalibreeritud 500 000 tasulise keerutuse simulatsiooniga; sisaldab tasuta keerutusi, varinguid ja kordajaid.
 const $=id=>document.getElementById(id),fmt=n=>'€'+n.toFixed(2);function choose(){if(Math.random()<.035)return {id:'scatter',file:'scatter.webp',name:'SCATTER'};if(Math.random()<.035){let value=2+Math.floor(Math.random()*9);return {id:'multiplier',value,file:`multiplier-${value}x.webp`,name:`${value}X KORDAJA`}}let total=symbols.reduce((a,s)=>a+s.weight,0),r=Math.random()*total;for(let s of symbols){r-=s.weight;if(r<=0)return s}return symbols[0]}
 function render(dropIndices=[],animateAll=false){const root=$('board');root.innerHTML='';board.forEach((s,i)=>{let d=document.createElement('div');d.className=(s.id==='multiplier'?'cell multiplier':'cell')+((animateAll||dropIndices.includes(i))?' drop':'');if(animateAll||dropIndices.includes(i))d.style.animationDelay=((i%6)*.075+Math.floor(i/6)*.025)+'s';d.innerHTML=`<img src="./${s.file}" alt="${s.name}">`;root.append(d)});$('balance').textContent=fmt(balance);if($('lastwin'))$('lastwin').textContent=fmt(last);$('bet').textContent=fmt(bet);if($('freepill'))$('freepill').textContent='TASUTA: '+freeSpins}
 function makeBoard(){board=Array.from({length:30},choose);render()}
-function renderPays(){const root=$('infoPays');if(root){root.innerHTML='';symbols.forEach(sym=>{let d=document.createElement('div');d.className='info-pay';d.innerHTML=`<img src="./${sym.file}" alt="${sym.name}"><div><b>${sym.name}</b><small>8–9: ${fmt(sym.pays[0]*bet/2)}<br>10–11: ${fmt(sym.pays[1]*bet/2)}<br>12–30: ${fmt(sym.pays[2]*bet/2)}</small></div>`;root.append(d)})}if($('scatter4Pay'))$('scatter4Pay').textContent=fmt(6*bet/2);if($('scatter5Pay'))$('scatter5Pay').textContent=fmt(10*bet/2);if($('scatter6Pay'))$('scatter6Pay').textContent=fmt(200*bet/2)}
+function renderPays(){const root=$('infoPays');if(root){root.innerHTML='';symbols.forEach(sym=>{let d=document.createElement('div');d.className='info-pay';d.innerHTML=`<img src="./${sym.file}" alt="${sym.name}"><div><b>${sym.name}</b><small>8–9: ${fmt(sym.pays[0]*bet/2*RTP_PAY_SCALE)}<br>10–11: ${fmt(sym.pays[1]*bet/2*RTP_PAY_SCALE)}<br>12–30: ${fmt(sym.pays[2]*bet/2*RTP_PAY_SCALE)}</small></div>`;root.append(d)})}if($('scatter4Pay'))$('scatter4Pay').textContent=fmt(6*bet/2);if($('scatter5Pay'))$('scatter5Pay').textContent=fmt(10*bet/2);if($('scatter6Pay'))$('scatter6Pay').textContent=fmt(200*bet/2)}
 function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
 function showMultiplier(value){const el=$('wastelandFlash');if(!el)return;el.textContent='×'+value+' KORDAJA';el.classList.remove('show');void el.offsetWidth;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1250)}
 function showTumbleTotal(value){const el=$('tumbleTotal');el.textContent='VARINGU VÕIT '+fmt(value);el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
-function showCellWinLabels(wins){const amount=wins.reduce((sum,w)=>sum+w.s.pays[(w.ids.length>=12)?2:(w.ids.length>=10)?1:0]*(bet/2),0);const el=$('hitWinFlash');$('hitWinAmount').textContent=fmt(amount);el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(window.__hitWinTimer);window.__hitWinTimer=setTimeout(()=>el.classList.remove('show'),1050)}
+function showCellWinLabels(wins){const amount=wins.reduce((sum,w)=>sum+w.s.pays[(w.ids.length>=12)?2:(w.ids.length>=10)?1:0]*(bet/2)*RTP_PAY_SCALE,0);const el=$('hitWinFlash');$('hitWinAmount').textContent=fmt(amount);el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(window.__hitWinTimer);window.__hitWinTimer=setTimeout(()=>el.classList.remove('show'),1050)}
 async function showFinalWin(value){const el=$('centerWinResult');$('centerWinAmount').textContent=fmt(value);el.classList.remove('show');void el.offsetWidth;el.classList.add('show');await sleep(1900);el.classList.remove('show');await sleep(380)} 
 async function animateMultiplierGather(multiplierCells,baseAmount,multiplier){
  const targetEl=$('tumbleTotal');
@@ -209,7 +227,7 @@ while(cascades<20){
   symbols.forEach(s=>{let ids=[];board.forEach((v,i)=>{if(v.id===s.id)ids.push(i)});if(ids.length>=8)wins.push({s,ids})});
   if(!wins.length)break;
   let ids=[...new Set(wins.flatMap(w=>w.ids))].sort((a,b)=>a-b);
-  let win=wins.reduce((a,w)=>a+w.s.pays[(w.ids.length>=12)?2:(w.ids.length>=10)?1:0]*(bet/2),0);
+  let win=wins.reduce((a,w)=>a+w.s.pays[(w.ids.length>=12)?2:(w.ids.length>=10)?1:0]*(bet/2)*RTP_PAY_SCALE,0);
   baseTotal+=win;
   showCellWinLabels(wins);
   showTumbleTotal(baseTotal);
