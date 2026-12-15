@@ -397,17 +397,16 @@ async function animateDropSequence(indices){
  const root=$('board');
  const ordered=[...new Set(indices)].filter(i=>Number.isInteger(i)&&i>=0&&i<30).sort((a,b)=>a-b);
  const targets=ordered.map(index=>({index,cell:root.children[index]})).filter(x=>x.cell);
- // Kõik liikuvad sümbolid, sh Scatter, peidetakse enne esimese rea algust.
+ // Peida kõik liikuvad sümbolid enne animatsiooni algust, sh SCATTER.
  targets.forEach(({cell})=>cell.classList.add('drop-pending'));
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
- // Rida-realt; ühe rea sümbolid liiguvad paralleelselt väikese vasakult-paremale viitega.
+ // Vertikaalne kukkumine: kuus veergu korraga, rida-realt ülevalt alla.
+ // Ühes reas ei ole vasakult-paremale viidet.
  const duration=turbo?210:430;
- const columnDelay=turbo?10:24;
  for(let row=0;row<5;row++){
   const rowTargets=targets.filter(x=>Math.floor(x.index/6)===row);
-  const animations=[];
-  for(const {index,cell} of rowTargets){
-   const col=index%6;
+  if(!rowTargets.length)continue;
+  const animations=rowTargets.map(({cell})=>{
    const animation=cell.animate([
     {opacity:0,transform:'translate3d(0,-120%,0) scale(.97)',offset:0},
     {opacity:1,transform:'translate3d(0,3%,0) scale(1.008)',offset:.82},
@@ -415,13 +414,13 @@ async function animateDropSequence(indices){
     {opacity:1,transform:'translate3d(0,0,0) scale(1)',offset:1}
    ],{
     duration,
-    delay:col*columnDelay,
+    delay:0,
     easing:'cubic-bezier(.22,.68,.28,1)',
     fill:'both'
    });
-   animations.push({cell,animation});
-  }
-  // Oota üksnes terve rea animatsioonide lõppu; ei käivita iga sümbolit eraldi JS-taimeriga.
+   return {cell,animation};
+  });
+  // Kõik sama rea sümbolid langevad koos; alles siis alustab järgmine rida.
   await Promise.all(animations.map(({animation})=>animation.finished.catch(()=>{})));
   animations.forEach(({cell,animation})=>{
    cell.classList.remove('drop-pending');
