@@ -61,16 +61,23 @@ button{font:inherit;color:inherit;cursor:pointer}.page{position:relative;z-index
  .lastwin-card strong{font-size:22px;margin:0}
  .info-top{padding:8px 9px!important}
 }
+
+.left-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.multiplier-flyer{position:fixed;z-index:1200;left:0;top:0;width:74px;height:48px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 0 12px #ffad43);transition:transform .72s cubic-bezier(.2,.8,.25,1),opacity .72s ease}
+.center-win-result{position:absolute;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%) scale(.65);opacity:0;pointer-events:none;padding:14px 26px;border:2px solid #e6bd70;border-radius:16px;background:linear-gradient(145deg,rgba(49,34,19,.97),rgba(7,12,16,.97));box-shadow:0 0 0 4px #090d10aa,0 0 36px #f4b64d88;color:#ffe5a2;text-align:center;white-space:nowrap;transition:opacity .35s ease,transform .55s cubic-bezier(.2,.85,.2,1)}
+.center-win-result.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.center-win-result small{display:block;font:800 10px Arial,sans-serif;letter-spacing:2px;color:#cbb487}
+.center-win-result strong{display:block;margin-top:4px;font:900 clamp(32px,8vw,48px) Georgia,serif;text-shadow:0 3px 0 #503014,0 0 18px #f4c76d}
 </style></head>
 <body><main class="page">
-<header class="topbar"><div class="brandmark">☢ SURVIVAL ZONE</div><button class="wins" id="wins">VÕIDUD</button><button class="info-btn info-top" id="infoBtn">ⓘ INFO</button><div class="wins" id="freepill">TASUTA: 0</div><div class="lang"><b>ET</b><span>EN</span></div></header>
+
 <section class="hero"><div class="eyebrow">PÄRAST LANGUST · 2089</div><h1 class="logo">WASTELAND REELS</h1><div class="subtitle">ELLU JÄÄ. KERI. VÕIDA.</div><div class="rule"></div></section>
-<section class="reel-shell"><div class="board" id="board" aria-label="6 korda 5 mänguväli"></div><div class="wasteland-flash" id="wastelandFlash" aria-live="polite"></div><div class="tumble-total" id="tumbleTotal" hidden>VARINGU VÕIT €0.00</div></section>
+<section class="reel-shell"><div class="board" id="board" aria-label="6 korda 5 mänguväli"></div><div class="wasteland-flash" id="wastelandFlash" aria-live="polite"></div><div class="tumble-total" id="tumbleTotal" hidden>VARINGU VÕIT €0.00</div><div class="center-win-result" id="centerWinResult"><small>KOGUVÕIT</small><strong id="centerWinAmount">€0.00</strong></div></section>
 <section class="panel control-panel">
 <div class="control-left">
   <div class="lastwin-card"><label>VIIMANE VÕIT</label><strong id="lastwin">€0.00</strong></div>
   <div class="message" id="message">Vajuta SPIN — mäng kasutab ainult demokrediiti.</div>
-  <button class="add" id="add">+ DEMO KREDIIT</button>
+  <div class="left-tools"><button class="add" id="add">+ DEMO KREDIIT</button><button class="info-btn" id="infoBtn">ⓘ INFO</button></div>
 </div>
 <div class="control-right">
   <div class="betrow"><button class="round" id="minus">−</button><div class="betbox"><label>PANUS</label><strong id="bet">€0.20</strong></div><button class="round" id="plus">+</button></div>
@@ -89,7 +96,7 @@ button{font:inherit;color:inherit;cursor:pointer}.page{position:relative;z-index
 <div class="mult-rule"><b>KORDAJAD 2×–10×</b><p>Kordajad võivad kaskaadide ajal mängulauale kukkuda. Need jäävad varingu lõpuni alles. Varingu lõpus liidetakse kõik lauale jäänud kordajad kokku ja korrutatakse nendega kogu varingu baassumma.</p></div>
 <p class="info-note">Väljamaksed on näidatud 2 € panuse korral. Teiste panuste puhul muutuvad summad võrdeliselt panusega. Tegemist on virtuaalse demomänguga: pärisraha ei kasutata.</p>
 </section></div>
-<div class="final-win-backdrop" id="finalWin" role="dialog" aria-modal="true" hidden><div class="final-win-card"><small>VARING LÕPPENUD · KOGUVÕIT</small><strong id="finalWinAmount">€0.00</strong><button id="finalWinClose" type="button">JÄTKA</button></div></div>
+
 <footer class="foot">WASTELAND REELS · MITTE-PÄRISRAHA MÄNGUDEMO</footer>
 </main>
 <script>
@@ -113,7 +120,8 @@ function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
 function showMultiplier(value){const el=$('wastelandFlash');if(!el)return;el.textContent='×'+value+' KORDAJA';el.classList.remove('show');void el.offsetWidth;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1250)}
 function showTumbleTotal(value){const el=$('tumbleTotal');el.hidden=false;el.textContent='VARINGU VÕIT '+fmt(value);el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
 function showCellWinLabels(wins){const root=$('board');wins.forEach(w=>{const amount=w.s.pays[(w.ids.length>=12)?2:(w.ids.length>=10)?1:0]*(bet/2);const first=w.ids[0];const cell=root.children[first];if(cell){const tag=document.createElement('span');tag.className='cell-win-label';tag.textContent=fmt(amount);cell.append(tag)}})}
-async function showFinalWin(value){const modal=$('finalWin');$('finalWinAmount').textContent=fmt(value);modal.hidden=false;requestAnimationFrame(()=>modal.classList.add('show'));await sleep(1750);modal.classList.remove('show');await sleep(280);modal.hidden=true}
+async function showFinalWin(value){const el=$('centerWinResult');$('centerWinAmount').textContent=fmt(value);el.classList.remove('show');void el.offsetWidth;el.classList.add('show');await sleep(1900);el.classList.remove('show');await sleep(380)} 
+async function animateMultiplierGather(multiplierCells,baseAmount,multiplier){const targetEl=$('tumbleTotal');targetEl.hidden=false;const tr=targetEl.getBoundingClientRect();const tx=tr.left+tr.width/2,ty=tr.top+tr.height/2;for(const cell of multiplierCells){const img=cell.querySelector('img');if(!img)continue;const r=img.getBoundingClientRect();const flyer=document.createElement('img');flyer.src=img.src;flyer.className='multiplier-flyer';flyer.style.width=Math.max(52,r.width*.85)+'px';flyer.style.height=Math.max(34,r.height*.85)+'px';flyer.style.transform=`translate(${r.left}px,${r.top}px)`;document.body.append(flyer);await new Promise(resolve=>requestAnimationFrame(resolve));flyer.style.transform=`translate(${tx-35}px,${ty-23}px) scale(.38)`;flyer.style.opacity='.15';await sleep(180);flyer.remove()}targetEl.textContent='VARINGU VÕIT '+fmt(baseAmount)+'  ×'+multiplier;targetEl.classList.remove('bump');void targetEl.offsetWidth;targetEl.classList.add('bump')}
 
 async function spin(){if(busy)return;const isFree=freeSpins>0;if(!isFree&&balance+1e-8<bet){$('message').textContent='Saldo ei ole piisav. Lisa demokrediiti.';auto=false;syncAuto();return}busy=true;$('spin').disabled=true;$('tumbleTotal').hidden=true;if(isFree)freeSpins--;else balance-=bet;last=0;render();$('message').textContent=isFree?'TASUTA KEERUTUS…':'SÜMBOLID KUKUVAD…';board=Array.from({length:30},choose);render([],true);await sleep(1550)
 let scatterCount=board.filter(s=>s.id==='scatter').length;let scatterPay=scatterCount>=6?200:scatterCount===5?10:scatterCount===4?6:0;if(scatterCount>=4){freeSpins+=15;$('message').textContent='SCATTER! +15 TASUTA KEERUTUST';render();await sleep(650)}
@@ -168,15 +176,16 @@ let multiplierTotal=finalMultipliers.reduce((sum,s)=>sum+s.value,0);
 let multiplier=multiplierTotal>0?multiplierTotal:1;
 let total=baseTotal*multiplier+(scatterPay*(bet/2));
 if(baseTotal>0 && multiplierTotal>0){
-  finalMultipliers.forEach(v=>{let i=board.indexOf(v);$('board').children[i]?.classList.add('win')});
-  showMultiplier(multiplier);
-  $('message').textContent=`KORDAJAD KOKKU ×${multiplier} · KOGUVÕIT ${fmt(total)}`;
-  await sleep(900);
+  const multiplierCells=finalMultipliers.map(v=>$('board').children[board.indexOf(v)]).filter(Boolean);
+  await animateMultiplierGather(multiplierCells,baseTotal,multiplier);
+  $('tumbleTotal').textContent=`${fmt(baseTotal)} × ${multiplier} = ${fmt(baseTotal*multiplier)}`;
+  $('tumbleTotal').classList.add('bump');
+  $('message').textContent=`KORDAJAD ×${multiplier} · KOGUVÕIT ${fmt(total)}`;
+  await sleep(650);
 }
 last=total;balance+=total;render();$('message').textContent=total?`KOKKUVÕIT ${fmt(total)} · ${cascades} KUKKUMIST · ×${multiplier}`:(scatterCount>=4?'Tasuta keerutused lisatud!':'Seekord võitu ei tulnud. Järgmine keerutus on sinu!');if(total>0){await showFinalWin(total)}$('tumbleTotal').hidden=true;busy=false;$('spin').disabled=false;if(auto)autoTimer=setTimeout(spin,1000)}
 function syncAuto(){$('auto').textContent=auto?'↻ AUTO: SEES':'↻ AUTO: VÄLJAS'}
 $('spin').onclick=()=>{if(auto){auto=false;clearTimeout(autoTimer);syncAuto()}spin()};$('minus').onclick=()=>{bet=Math.max(.2,Math.round((bet-.2)*100)/100);render();renderPays()};$('plus').onclick=()=>{bet=Math.min(5,Math.round((bet+.2)*100)/100);render();renderPays()};$('add').onclick=()=>{balance+=50;render();$('message').textContent='Lisatud €50 demokrediiti.'};$('auto').onclick=()=>{auto=!auto;syncAuto();if(auto&&!busy)spin();else clearTimeout(autoTimer)};$('wins').onclick=()=>$('message').textContent='See on tasuta demomäng — pärisraha ei kasutata.';
-$('finalWinClose').onclick=()=>{$('finalWin').classList.remove('show');setTimeout(()=>$('finalWin').hidden=true,280)};
 $('infoBtn').onclick=()=>{$('infoModal').hidden=false;renderPays()};
 $('infoClose').onclick=()=>{$('infoModal').hidden=true};
 $('infoModal').addEventListener('click',e=>{if(e.target===$('infoModal'))$('infoModal').hidden=true});
