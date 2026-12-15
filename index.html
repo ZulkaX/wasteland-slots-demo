@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Olympuse väravad — demo</title>
+<style>
+:root{--gold:#ffd36b;--gold2:#a96b20;--blue:#101c38;--panel:#0b1228;--line:#d6a64c;--glow:#fff0a8}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#fff4d8;font-family:Georgia,serif;background:linear-gradient(#080d1bd9,#080d1df0),url('assets/background.webp') center/cover fixed;background-color:#080d1b;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.24;background:linear-gradient(90deg,transparent 48%,#eac56c22 49%,transparent 51%),repeating-linear-gradient(0deg,transparent 0 70px,#eac56c12 71px 73px);mask-image:linear-gradient(#000,transparent 85%)}
+.wrap{width:min(1100px,97vw);margin:auto;padding:14px 8px 30px}.top{text-align:center;text-shadow:0 3px 12px #000;margin-bottom:10px}.eyebrow{font:11px Arial;letter-spacing:5px;color:#eacb87}.top h1{margin:3px 0;color:#ffe4a0;font-size:clamp(28px,5vw,48px);letter-spacing:3px;text-transform:uppercase}.top p{margin:0;color:#c5d5ef;font:11px Arial;letter-spacing:3px}
+.hud{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:13px auto}.stat{min-width:132px;text-align:center;padding:8px 16px;border:1px solid #a87d3c;border-radius:8px;background:linear-gradient(145deg,#172748ee,#080f22ee);box-shadow:0 5px 16px #0008,inset 0 0 14px #f4c86a12}.stat small{display:block;color:#b9c9e2;font:10px Arial;letter-spacing:1.5px}.stat b{display:block;color:#ffe7aa;font:bold 21px Arial;margin-top:3px;font-variant-numeric:tabular-nums}
+.game{max-width:900px;margin:auto;padding:12px;border:3px solid #b98b42;border-radius:18px;background:linear-gradient(145deg,#25395b,#0c1630 45%,#1d2d4d);box-shadow:0 0 0 4px #070d1d,0 18px 50px #000b,inset 0 0 30px #f8d77b20;position:relative}.game:before{content:"✦";position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:28px;color:#ffe7a0;text-shadow:0 0 14px #ffcf5c}
+.board{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:8px;border:2px solid #d2a65b;border-radius:10px;background:radial-gradient(#263b61,#080e20 75%);box-shadow:inset 0 0 22px #000}.cell{aspect-ratio:1/1;min-width:0;position:relative;display:grid;place-items:center;border:1px solid #53688a;border-radius:7px;background:linear-gradient(145deg,#25385a,#111d37 75%);box-shadow:inset 0 0 13px #d5b66b17;overflow:hidden}.cell .sym{width:82%;height:82%;object-fit:contain;filter:drop-shadow(0 4px 5px #000);line-height:1}.cell .name{position:absolute;bottom:3px;font:8px Arial;color:#e8d6ac;opacity:.82;letter-spacing:.5px}.cell.win{outline:3px solid #fff1a1;box-shadow:inset 0 0 22px #ffdf62aa,0 0 17px #ffdc65;z-index:2;animation:pulse .45s infinite alternate}.cell.scatter{background:radial-gradient(#775a9e,#1c1c43)}.cell.mult{background:radial-gradient(#ffdf87,#75441a);border-color:#ffe7a0}.cell.mult .sym{color:#fff8ce}.cell .tag{position:absolute;right:2px;top:2px;padding:2px 4px;border-radius:4px;background:#ffe8a0;color:#351e0a;font:bold 11px Arial}
+@keyframes pulse{to{transform:scale(1.035)}}.feature{min-height:25px;text-align:center;color:#ffe4a0;font:bold 14px Arial;margin:9px 0 3px;text-shadow:0 2px 5px #000}.controls{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:12px 0 3px}.betbox{display:flex;align-items:center;gap:8px;padding:6px;border:1px solid #a87d3c;border-radius:9px;background:#0a1328}.betbox button,.smallbtn{cursor:pointer;color:#ffedc5;background:linear-gradient(#4c6590,#172747);border:1px solid #c69b52;border-radius:7px;padding:9px 13px;font:bold 16px Arial}.betbox b{min-width:66px;text-align:center;font:bold 18px Arial;color:#ffe6a5}.spin{width:88px;height:76px;border-radius:50%;border:2px solid #a9ff5e!important;background:url('assets/spin.webp') center/cover!important;color:#fff!important;font:bold 18px Arial!important;text-shadow:0 2px 4px #000;box-shadow:0 0 20px #86ff4b88!important}.spin:active{transform:scale(.94)}button:disabled{opacity:.45;cursor:wait}.smallbtn{font-size:12px;padding:10px}.message{text-align:center;min-height:23px;font: bold 15px Arial;color:#ffdf91;margin-top:8px}.bonusbar{text-align:center;color:#bcd3f2;font:12px Arial;min-height:18px}.paytable{max-width:900px;margin:12px auto 0;padding:12px;border:1px solid #8e6d3e;border-radius:10px;background:#0a1225eF}.paytable h2{text-align:center;margin:0 0 8px;color:#ffdf9a;font-size:17px}.pays{display:grid;grid-template-columns:repeat(9,1fr);gap:5px}.pay{border:1px solid #334867;border-radius:7px;text-align:center;padding:5px 2px;background:#13213c}.pay img{display:block;width:48px;height:48px;object-fit:contain;margin:0 auto 3px;filter:drop-shadow(0 2px 3px #000)}.pay strong{display:block;color:#ffe3a0;font:11px Arial}.pay small{color:#b9c9e2;font:9px Arial}.rules{text-align:center;color:#9eb2d0;font:11px Arial;line-height:1.5;margin:10px auto 0;max-width:850px}.rules a{color:#ffe0a0}
+@media(max-width:600px){.wrap{padding:10px 4px}.game{padding:6px}.board{gap:3px;padding:4px}.cell{border-radius:4px}.cell .name{font-size:6px}.stat{min-width:105px;padding:7px 10px}.stat b{font-size:17px}.controls{gap:7px}.spin{width:70px;height:65px}.pays{grid-template-columns:repeat(5,1fr)}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="eyebrow">ZEUS · OLYMPUS · DEMO</div><h1>OLYMPUSE VÄRAVAD</h1><p>ÄIKESE JUMALA KULDNE AREEN</p></header>
+<section class="hud">
+ <div class="stat"><small>SALDO</small><b id="balance">€100.00</b></div>
+ <div class="stat"><small>VIIMANE VÕIT</small><b id="lastwin">€0.00</b></div>
+ <div class="stat"><small>KOGUKORDAJA</small><b id="mult">×1</b></div>
+ <div class="stat"><small>TASUTA SPINNID</small><b id="frees">0</b></div>
+</section>
+<section class="game"><div class="board" id="board" aria-label="6 korda 5 mänguväli"></div><div class="feature" id="feature">ZEUS OOTAB SINU PÖÖRET</div><div class="bonusbar" id="bonusbar">4 või enam SCATTER-sümbolit = 15 tasuta keerutust</div>
+<div class="controls"><div class="betbox"><button id="minus" aria-label="Vähenda panust">−</button><b id="bet">€0.20</b><button id="plus" aria-label="Suurenda panust">+</button></div><button class="spin" id="spin">SPIN</button><button class="smallbtn" id="auto">AUTO: VÄLJAS</button></div><div class="message" id="message">Vajuta SPIN — mäng käib ainult demokrediitidega.</div></section>
+<section class="paytable"><h2>SÜMBOLITE VÄÄRTUSED · 8+ SAMA SÜMBOLIT</h2><div class="pays" id="pays"></div><div class="rules">Sümbolid maksavad kõikjal 6×5 väljal. Võidukombinatsioonid kaovad ja asenduvad uutega (Tumble). Piksenooled annavad juhusliku kordaja 2×–500×. 4+ SCATTER käivitab 15 tasuta spinni; tasuta mängus jääb võiduspinnil saadud kordaja boonuse lõpuni alles.<br><b>DEMO:</b> virtuaalne saldo, pärisraha sissemakseid ega väljamakseid pole. Tulemused on juhuslikud ega ennusta pärismängu tulemusi.</div></section>
+</main>
+<script>
+const symbols=[
+ {id:'spade',img:'spade.webp',n:'PAKID',p:[.25,.75,2]},
+ {id:'club',img:'club.webp',n:'RISTI',p:[.4,.9,4]},
+ {id:'heart',img:'heart.webp',n:'SÜDA',p:[.5,1,5]},
+ {id:'aces',img:'aces.webp',n:'ÄSSID',p:[.8,1.2,8]},
+ {id:'can',img:'can.webp',n:'TOIDUPURK',p:[1,1.5,10]},
+ {id:'mask',img:'mask.webp',n:'GAASIMASK',p:[1.5,2,12]},
+ {id:'die',img:'die.webp',n:'TÄRING',p:[2,5,15]},
+ {id:'skull',img:'skull.webp',n:'PEALUU',p:[2.5,10,25]},
+ {id:'crystal',img:'crystal.webp',n:'KRISTALL',p:[10,25,50]}
+];
+const weights=[18,17,15,13,12,9,7,5,4];
+let balance=100,bet=.2,last=0,board=[],busy=false,auto=false,autoTimer=null,freeSpins=0,freeMult=0,currentMult=1;
+const $=id=>document.getElementById(id),fmt=n=>'€'+n.toFixed(2);
+function pick(){let r=Math.random()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<weights.length;i++){r-=weights[i];if(r<=0)return {s:i,win:false}}return {s:0,win:false}}
+function fresh(){board=Array.from({length:30},pick);render()}
+function render(){const root=$('board');root.innerHTML='';board.forEach(v=>{let c=document.createElement('div');c.className='cell'+(v.win?' win':'')+(v.s===9?' scatter':'')+(v.s===10?' mult':'');let src=v.s===9?'scatter.webp':v.s===10?'crystal.webp':symbols[v.s].img;let name=v.s===9?'SCATTER':v.s===10?'KORDAJA':symbols[v.s].n;c.innerHTML='<img class="sym" src="assets/'+src+'" alt="'+name+'"><span class="name">'+name+'</span>'+(v.s===10?'<span class="tag">'+v.m+'×</span>':'');root.append(c)})}
+function update(){ $('balance').textContent=fmt(balance);$('lastwin').textContent=fmt(last);$('bet').textContent=fmt(bet);$('mult').textContent='×'+(currentMult||1);$('frees').textContent=freeSpins; }
+function payFor(n,p){return n>=12?p[2]:n>=10?p[1]:n>=8?p[0]:0}
+function makeSpinBoard(){let b=Array.from({length:30},pick);let scatterChance=.12;let scatters=Math.random()<scatterChance?1+Math.floor(Math.random()*3):0;if(Math.random()<.018)scatters=4+Math.floor(Math.random()*2);for(let k=0;k<scatters;k++){let idx;do{idx=Math.floor(Math.random()*30)}while(b[idx].s===9);b[idx]={s:9,win:false}}
+ // Multipliers may land on the board during base play and free spins.
+ let multN=Math.random()<.22?1+(Math.random()<.25?1:0):0;for(let k=0;k<multN;k++){let idx;do{idx=Math.floor(Math.random()*30)}while(b[idx].s===9);let vals=[2,3,5,10,25,50,100,250,500];b[idx]={s:10,m:vals[Math.floor(Math.random()*vals.length)],win:false}}
+ return b}
+function countWins(){let counts=Array(9).fill(0);board.forEach(v=>{if(v.s<9)counts[v.s]++});let wins=[],base=0;counts.forEach((n,i)=>{let p=payFor(n,symbols[i].p);if(p){wins.push(i);base+=bet*p}});return {wins,base}}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function spin(){if(busy)return;let isFree=freeSpins>0;if(!isFree&&balance+1e-9<bet){$('message').textContent='Saldo ei ole piisav. Vähenda panust.';return}busy=true;$('spin').disabled=true;$('auto').disabled=true;if(isFree)freeSpins--;else balance-=bet;last=0;currentMult=freeMult||1;update();$('message').textContent=isFree?'TASUTA SPIN PÖÖRLEB…':'RULLID PÖÖRLEVAD…';
+ for(let t=0;t<7;t++){board=Array.from({length:30},pick);render();await sleep(65)}
+ board=makeSpinBoard();render();await sleep(200);
+ let scatterCount=board.filter(v=>v.s===9).length;let scatterPay=scatterCount>=6?100:scatterCount===5?5:scatterCount===4?3:0;let total=0,seqMult=0,cascades=0;
+ if(scatterCount>=4){if(!isFree){freeSpins+=15;$('feature').textContent='ZEUS ON ÄRKANUD — 15 TASUTA SPINNI!'}else{freeSpins+=5;$('feature').textContent='SCATTER! +5 TASUTA SPINNI'}}
+ if(scatterPay)total+=bet*scatterPay;
+ while(cascades<12){let {wins,base}=countWins();if(!wins.length)break;cascades++;
+   let landed=board.filter(v=>v.s===10).reduce((a,v)=>a+v.m,0);seqMult+=landed;
+   board.forEach(v=>{if(wins.includes(v.s)&&v.s<9)v.win=true});render();$('feature').textContent='TUMBLE '+cascades+' · '+wins.length+' VÕITVAT SÜMBOLIT';await sleep(450);
+   let effective;if(isFree){freeMult+=landed;effective=Math.max(1,freeMult)}else{effective=Math.max(1,seqMult)}
+   let paid=base*effective;total+=paid;currentMult=effective;update();$('message').textContent='VÕIT '+fmt(paid)+' · KORDAJA ×'+effective;await sleep(230);
+   let next=Array(30);for(let col=0;col<6;col++){let survivors=[];for(let row=4;row>=0;row--){let v=board[row*6+col];if(!v.win)survivors.push(v)}while(survivors.length<5)survivors.unshift(pick());for(let row=0;row<5;row++)next[row*6+col]=survivors[row]}board=next;render();await sleep(260);
+ }
+ if(scatterPay)$('feature').textContent='SCATTER VÕIT · '+scatterCount+' SÜMBOLIT';
+ last=total;balance+=total;update();render();if(total>0)$('message').textContent='KOKKUVÕIT '+fmt(total)+(cascades?' · '+cascades+' TUMBLE':'');else $('message').textContent='Seekord võitu ei tulnud. Järgmine keerutus on uus juhuslik tulemus.';
+ if(freeSpins===0&&isFree){freeMult=0;$('feature').textContent='TASUTA SPINNIDE BOONUS LÕPPES';currentMult=1;update()}
+ $('spin').disabled=false;$('auto').disabled=false;busy=false;if(auto)autoTimer=setTimeout(spin,650)
+}
+$('spin').onclick=()=>{if(auto){auto=false;clearTimeout(autoTimer);$('auto').textContent='AUTO: VÄLJAS'}spin()};
+$('minus').onclick=()=>{bet=Math.max(.2,Math.round((bet-.2)*100)/100);update()};$('plus').onclick=()=>{bet=Math.min(5,Math.round((bet+.2)*100)/100);update()};
+$('auto').onclick=()=>{auto=!auto;$('auto').textContent='AUTO: '+(auto?'SEES':'VÄLJAS');if(auto&&!busy)spin();else clearTimeout(autoTimer)};
+symbols.forEach((s,i)=>{let d=document.createElement('div');d.className='pay';d.innerHTML='<img src="assets/'+s.img+'" alt="'+s.n+'"><strong>'+s.n+'</strong><small>8–9: '+s.p[0]+'× · 10–11: '+s.p[1]+'× · 12+: '+s.p[2]+'×</small>';$('pays').append(d)});
+fresh();update();
+</script></body></html>
